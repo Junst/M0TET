@@ -1,0 +1,75 @@
+# M0TET
+
+Role-agnostic multi-pitch estimation for vocal ensembles: from a mixture of up to five singers, M0TET returns one
+F0 track per singer. It needs no Soprano/Alto/Tenor/Bass labels. Each of its 5 output slots follows one voice
+within a 30 s segment, and a 64-d timbre embedding per slot links the slots across segments, so a slot follows
+the same singer through a whole song.
+
+> **Private preview.** Weights and code are shared for research use before publication. Please do not
+> redistribute. License and citation will be added with the paper.
+
+## Install
+
+```bash
+git clone https://github.com/Junst/M0TET.git && cd M0TET
+pip install -e .            # torch, torchaudio, safetensors, huggingface_hub, ...
+```
+
+The weights are in the private Hugging Face repo `solbon1212/m0tet` (folder `linear/`). They download on first
+use; log in once with `huggingface-cli login` using an account that has read access.
+
+## Usage
+
+```python
+import soundfile as sf
+from m0tet import M0TET
+
+model = M0TET.from_pretrained()                 # solbon1212/m0tet, subfolder "linear"; GPU if available
+audio, sr = sf.read("ensemble.wav")             # any sample rate, mono or stereo
+out = model.transcribe(audio, sr)
+
+out["f0"]          # (5, T) F0 in Hz per slot, 0 where the slot is silent
+out["times"]       # (T,) frame times in seconds (hop 256 at 44.1 kHz, about 5.8 ms)
+out["voicing"]     # (5, T) voicing probability
+out["timbre"]      # (5, 64) mean timbre embedding per slot
+```
+
+Command line:
+
+```bash
+python examples/transcribe.py ensemble.wav --out ensemble_f0.csv --plot ensemble_f0.png
+```
+
+Options of `transcribe`: `segment_sec` (default 30, the training length), `voicing_threshold` (default 0.5) and
+`stitch` (default on; off leaves each segment's slot order as the network produced it).
+`M0TET.from_pretrained("path/to/folder", subfolder="linear")` loads a local copy of the Hub folder.
+
+## Model
+
+- Input: 44.1 kHz audio as a linear-frequency STFT (n_fft 2048, hop 256, first 360 bins, up to 7.7 kHz) plus the
+  frame-to-frame phase difference.
+- Network: conv pre-net, 12-block Conformer with rotary position encoding (dim 256), and 5 slot heads, each with a
+  361-way pitch classifier (20-cent bins from C1, 32.7 Hz), a voicing logit and a 64-d timbre embedding.
+  19.5M parameters.
+- Training: utterance-level permutation-invariant matching of slots to voices, plus a slot-batch contrastive loss
+  on the timbre embeddings. Data: jaCappella (training split), ACappellaSet, Cantoria, a Korean ensemble set and
+  solo-voice subsets, with RMVPE reference F0 (pYIN for the Korean set). 100 epochs, final checkpoint.
+
+## Results
+
+Per-voice pitch F1 (50-cent tolerance, slots matched to reference voices) on the jaCappella test split, by the
+number of simultaneous voices:
+
+| voices | 2 | 3 | 4 | 5 | all |
+|---|---|---|---|---|---|
+| pitch F1 | .940 | .897 | .816 | .660 | .889 |
+
+Dagstuhl ChoirSet (manual F0, unseen in training): .809. Accuracy drops with the number of voices; five-voice
+mixtures are the weakest case and an improved model is in training.
+
+## Limitations
+
+- Slots are not SATB roles. Which slot a voice lands in is arbitrary; use pitch range or the timbre embeddings
+  to name them.
+- Trained on a cappella singing. Accompaniment, heavy reverb or more than five voices are out of distribution.
+- Stitching across segments can swap two slots when two voices have similar timbre; check `slot_perms`.

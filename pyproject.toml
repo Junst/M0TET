@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "m0tet"
+version = "0.1.0"
+description = "M0TET: role-agnostic multi-pitch estimation for vocal ensembles"
+requires-python = ">=3.9"
+dependencies = ["torch>=2.1", "torchaudio>=2.1", "numpy", "scipy", "pyyaml", "safetensors", "huggingface_hub", "soundfile"]
+
+[project.optional-dependencies]
+plot = ["matplotlib"]
+
+[tool.setuptools]
+packages = ["m0tet"]
