@@ -70,82 +70,30 @@ footer{max-width:1100px;margin:40px auto 0;padding:24px 16px 60px;color:var(--mu
 </style></head><body>
 <header>
   <h1>M0TET</h1>
-  <p class="sub">Role-agnostic multi-pitch estimation for vocal ensembles: one pitch track per singer,
-  without Soprano / Alto / Tenor / Bass labels</p>
+  <p class="sub">Role-agnostic multi-pitch estimation for vocal ensembles</p>
   <div class="links">
     <a class="primary" href="#demos">Audio demos</a>
     <a href="https://github.com/Junst/M0TET">Code</a>
     <a href="https://huggingface.co/solbon1212/m0tet">Model weights</a>
   </div>
 </header>
-<nav><div><a href="#overview">Overview</a><a href="#demos">Demos</a><a href="#results">Results</a><a href="#method">Method</a><a href="#usage">Usage</a></div></nav>
-
-<section id="overview"><div class="prose">
-  <h2>Overview</h2>
-  <p class="lead">Vocal ensemble multi-pitch estimation asks for the pitch of every singer, with each pitch
-  trajectory attributed to the same voice over time. The usual setup assigns each output to a fixed
-  SATB role, but many ensembles &mdash; a cappella pop groups, lead plus backing vocals, unequal choirs &mdash;
-  do not divide into those roles.</p>
-  <p>M0TET emits five output <em>slots</em>. Each slot produces a pitch trajectory, a voicing activity and a
-  timbre embedding, and the model learns which singer each slot follows, matched to the references by
-  permutation-invariant training. <b>Slot-Batch Contrastive Learning (SBCL)</b> pulls every voiced frame
-  embedding toward its own slot mean and away from all other active slot means in the minibatch. The
-  resulting timbre embeddings keep a singer in the same slot across a whole song, with no reference needed
-  at inference.</p>
-</div></section>
+<nav><div><a href="#demos">Demos</a><a href="#results">Results</a><a href="#usage">Usage</a></div></nav>
 
 <section id="demos">
   <h2>Audio demos</h2>
-  <p class="prose">Recordings not used for training. The pitch tracks are played back as tones so that
-  each predicted voice can be compared with its reference by ear; the plot shows where the prediction is
-  right. Slots are matched to the reference voices once per recording. The red playhead follows any player
-  in the card.</p>
   <h3 class="set">jaCappella test split</h3>
   <p class="setnote">Japanese a cappella songs in ten genres; lead, soprano, alto, tenor and bass, from 2 to 5 voices at once.</p>
   <div class="grid">
-<article class="card" data-id="jac_ballad" data-dur="29.994" data-l="0.075" data-r="0.99">
-  <div class="card-h"><h3>jaCappella &mdash; Ballad &ldquo;Doubutsuen&rdquo;</h3>
-    <span class="badge lo">5 voices &middot; F1 0.69</span></div>
-  <p class="clip">35&ndash;65 s of the recording</p>
-  <div class="mix"><span class="lbl">Mixture (input)</span><audio preload="none" controls src="audio/jac_ballad/mixture.mp3"></audio></div>
-  <div class="plot"><img loading="lazy" src="images/f0/jac_ballad.png" alt="Reference and predicted F0, jaCappella &mdash; Ballad &ldquo;Doubutsuen&rdquo;"><div class="playhead"></div></div>
-  <p class="cap">Faded lines: reference F0. Dots: M0TET, one colour per slot. Black crosses: more than 50 cents off.</p>
-  <table class="voices"><thead><tr><th></th><th>Reference</th><th>M0TET</th></tr></thead><tbody><tr><td class="vl">Lead</td><td><audio preload="none" controls src="audio/jac_ballad/ref_v1.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_ballad/pred_v1.mp3"></audio></td></tr><tr><td class="vl">Soprano</td><td><audio preload="none" controls src="audio/jac_ballad/ref_v2.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_ballad/pred_v2.mp3"></audio></td></tr><tr><td class="vl">Alto</td><td><audio preload="none" controls src="audio/jac_ballad/ref_v3.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_ballad/pred_v3.mp3"></audio></td></tr><tr><td class="vl">Tenor</td><td><audio preload="none" controls src="audio/jac_ballad/ref_v4.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_ballad/pred_v4.mp3"></audio></td></tr><tr><td class="vl">Bass</td><td><audio preload="none" controls src="audio/jac_ballad/ref_v5.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_ballad/pred_v5.mp3"></audio></td></tr></tbody></table>
-  <div class="all"><div><span class="lbl">All voices, reference</span><audio preload="none" controls src="audio/jac_ballad/ref_all.mp3"></audio></div>
-    <div><span class="lbl">All voices, M0TET</span><audio preload="none" controls src="audio/jac_ballad/pred_all.mp3"></audio></div></div>
-</article>
-<article class="card" data-id="jac_bossa" data-dur="29.994" data-l="0.075" data-r="0.99">
-  <div class="card-h"><h3>jaCappella &mdash; Bossa nova &ldquo;Ryousen&rdquo;</h3>
-    <span class="badge mid">5 voices &middot; F1 0.71</span></div>
-  <p class="clip">20&ndash;50 s of the recording</p>
-  <div class="mix"><span class="lbl">Mixture (input)</span><audio preload="none" controls src="audio/jac_bossa/mixture.mp3"></audio></div>
-  <div class="plot"><img loading="lazy" src="images/f0/jac_bossa.png" alt="Reference and predicted F0, jaCappella &mdash; Bossa nova &ldquo;Ryousen&rdquo;"><div class="playhead"></div></div>
-  <p class="cap">Faded lines: reference F0. Dots: M0TET, one colour per slot. Black crosses: more than 50 cents off.</p>
-  <table class="voices"><thead><tr><th></th><th>Reference</th><th>M0TET</th></tr></thead><tbody><tr><td class="vl">Lead</td><td><audio preload="none" controls src="audio/jac_bossa/ref_v1.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_bossa/pred_v1.mp3"></audio></td></tr><tr><td class="vl">Soprano</td><td><audio preload="none" controls src="audio/jac_bossa/ref_v2.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_bossa/pred_v2.mp3"></audio></td></tr><tr><td class="vl">Alto</td><td><audio preload="none" controls src="audio/jac_bossa/ref_v3.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_bossa/pred_v3.mp3"></audio></td></tr><tr><td class="vl">Tenor</td><td><audio preload="none" controls src="audio/jac_bossa/ref_v4.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_bossa/pred_v4.mp3"></audio></td></tr><tr><td class="vl">Bass</td><td><audio preload="none" controls src="audio/jac_bossa/ref_v5.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_bossa/pred_v5.mp3"></audio></td></tr></tbody></table>
-  <div class="all"><div><span class="lbl">All voices, reference</span><audio preload="none" controls src="audio/jac_bossa/ref_all.mp3"></audio></div>
-    <div><span class="lbl">All voices, M0TET</span><audio preload="none" controls src="audio/jac_bossa/pred_all.mp3"></audio></div></div>
-</article>
-<article class="card" data-id="jac_jazz" data-dur="29.994" data-l="0.075" data-r="0.99">
-  <div class="card-h"><h3>jaCappella &mdash; Jazz &ldquo;Akai kutsu&rdquo;</h3>
-    <span class="badge lo">5 voices &middot; F1 0.68</span></div>
+<article class="card" data-id="jac_reggae2" data-dur="29.994" data-l="0.075" data-r="0.99">
+  <div class="card-h"><h3>jaCappella &mdash; Reggae &ldquo;Shoujouji no tanukibayashi&rdquo;</h3>
+    <span class="badge hi">2 voices &middot; F1 0.97</span></div>
   <p class="clip">10&ndash;40 s of the recording</p>
-  <div class="mix"><span class="lbl">Mixture (input)</span><audio preload="none" controls src="audio/jac_jazz/mixture.mp3"></audio></div>
-  <div class="plot"><img loading="lazy" src="images/f0/jac_jazz.png" alt="Reference and predicted F0, jaCappella &mdash; Jazz &ldquo;Akai kutsu&rdquo;"><div class="playhead"></div></div>
+  <div class="mix"><span class="lbl">Mixture (input)</span><audio preload="none" controls src="audio/jac_reggae2/mixture.mp3"></audio></div>
+  <div class="plot"><img loading="lazy" src="images/f0/jac_reggae2.png" alt="Reference and predicted F0, jaCappella &mdash; Reggae &ldquo;Shoujouji no tanukibayashi&rdquo;"><div class="playhead"></div></div>
   <p class="cap">Faded lines: reference F0. Dots: M0TET, one colour per slot. Black crosses: more than 50 cents off.</p>
-  <table class="voices"><thead><tr><th></th><th>Reference</th><th>M0TET</th></tr></thead><tbody><tr><td class="vl">Lead</td><td><audio preload="none" controls src="audio/jac_jazz/ref_v1.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_jazz/pred_v1.mp3"></audio></td></tr><tr><td class="vl">Soprano</td><td><audio preload="none" controls src="audio/jac_jazz/ref_v2.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_jazz/pred_v2.mp3"></audio></td></tr><tr><td class="vl">Alto</td><td><audio preload="none" controls src="audio/jac_jazz/ref_v3.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_jazz/pred_v3.mp3"></audio></td></tr><tr><td class="vl">Tenor</td><td><audio preload="none" controls src="audio/jac_jazz/ref_v4.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_jazz/pred_v4.mp3"></audio></td></tr><tr><td class="vl">Bass</td><td><audio preload="none" controls src="audio/jac_jazz/ref_v5.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_jazz/pred_v5.mp3"></audio></td></tr></tbody></table>
-  <div class="all"><div><span class="lbl">All voices, reference</span><audio preload="none" controls src="audio/jac_jazz/ref_all.mp3"></audio></div>
-    <div><span class="lbl">All voices, M0TET</span><audio preload="none" controls src="audio/jac_jazz/pred_all.mp3"></audio></div></div>
-</article>
-<article class="card" data-id="jac_popular4" data-dur="29.994" data-l="0.075" data-r="0.99">
-  <div class="card-h"><h3>jaCappella &mdash; Popular &ldquo;Yuki&rdquo;</h3>
-    <span class="badge hi">4 voices &middot; F1 0.90</span></div>
-  <p class="clip">25&ndash;55 s of the recording</p>
-  <div class="mix"><span class="lbl">Mixture (input)</span><audio preload="none" controls src="audio/jac_popular4/mixture.mp3"></audio></div>
-  <div class="plot"><img loading="lazy" src="images/f0/jac_popular4.png" alt="Reference and predicted F0, jaCappella &mdash; Popular &ldquo;Yuki&rdquo;"><div class="playhead"></div></div>
-  <p class="cap">Faded lines: reference F0. Dots: M0TET, one colour per slot. Black crosses: more than 50 cents off.</p>
-  <table class="voices"><thead><tr><th></th><th>Reference</th><th>M0TET</th></tr></thead><tbody><tr><td class="vl">Soprano</td><td><audio preload="none" controls src="audio/jac_popular4/ref_v1.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_popular4/pred_v1.mp3"></audio></td></tr><tr><td class="vl">Alto</td><td><audio preload="none" controls src="audio/jac_popular4/ref_v2.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_popular4/pred_v2.mp3"></audio></td></tr><tr><td class="vl">Tenor</td><td><audio preload="none" controls src="audio/jac_popular4/ref_v3.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_popular4/pred_v3.mp3"></audio></td></tr><tr><td class="vl">Bass</td><td><audio preload="none" controls src="audio/jac_popular4/ref_v4.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_popular4/pred_v4.mp3"></audio></td></tr></tbody></table>
-  <div class="all"><div><span class="lbl">All voices, reference</span><audio preload="none" controls src="audio/jac_popular4/ref_all.mp3"></audio></div>
-    <div><span class="lbl">All voices, M0TET</span><audio preload="none" controls src="audio/jac_popular4/pred_all.mp3"></audio></div></div>
+  <table class="voices"><thead><tr><th></th><th>Reference</th><th>M0TET</th></tr></thead><tbody><tr><td class="vl">Alto</td><td><audio preload="none" controls src="audio/jac_reggae2/ref_v1.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_reggae2/pred_v1.mp3"></audio></td></tr><tr><td class="vl">Tenor</td><td><audio preload="none" controls src="audio/jac_reggae2/ref_v2.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_reggae2/pred_v2.mp3"></audio></td></tr></tbody></table>
+  <div class="all"><div><span class="lbl">All voices, reference</span><audio preload="none" controls src="audio/jac_reggae2/ref_all.mp3"></audio></div>
+    <div><span class="lbl">All voices, M0TET</span><audio preload="none" controls src="audio/jac_reggae2/pred_all.mp3"></audio></div></div>
 </article>
 <article class="card" data-id="jac_edm3" data-dur="29.994" data-l="0.075" data-r="0.99">
   <div class="card-h"><h3>jaCappella &mdash; EDM &ldquo;Koganemushi&rdquo;</h3>
@@ -158,19 +106,29 @@ footer{max-width:1100px;margin:40px auto 0;padding:24px 16px 60px;color:var(--mu
   <div class="all"><div><span class="lbl">All voices, reference</span><audio preload="none" controls src="audio/jac_edm3/ref_all.mp3"></audio></div>
     <div><span class="lbl">All voices, M0TET</span><audio preload="none" controls src="audio/jac_edm3/pred_all.mp3"></audio></div></div>
 </article>
-<article class="card" data-id="jac_reggae2" data-dur="29.994" data-l="0.075" data-r="0.99">
-  <div class="card-h"><h3>jaCappella &mdash; Reggae &ldquo;Shoujouji no tanukibayashi&rdquo;</h3>
-    <span class="badge hi">2 voices &middot; F1 0.97</span></div>
-  <p class="clip">10&ndash;40 s of the recording</p>
-  <div class="mix"><span class="lbl">Mixture (input)</span><audio preload="none" controls src="audio/jac_reggae2/mixture.mp3"></audio></div>
-  <div class="plot"><img loading="lazy" src="images/f0/jac_reggae2.png" alt="Reference and predicted F0, jaCappella &mdash; Reggae &ldquo;Shoujouji no tanukibayashi&rdquo;"><div class="playhead"></div></div>
+<article class="card" data-id="jac_popular4" data-dur="29.994" data-l="0.075" data-r="0.99">
+  <div class="card-h"><h3>jaCappella &mdash; Popular &ldquo;Yuki&rdquo;</h3>
+    <span class="badge hi">4 voices &middot; F1 0.90</span></div>
+  <p class="clip">25&ndash;55 s of the recording</p>
+  <div class="mix"><span class="lbl">Mixture (input)</span><audio preload="none" controls src="audio/jac_popular4/mixture.mp3"></audio></div>
+  <div class="plot"><img loading="lazy" src="images/f0/jac_popular4.png" alt="Reference and predicted F0, jaCappella &mdash; Popular &ldquo;Yuki&rdquo;"><div class="playhead"></div></div>
   <p class="cap">Faded lines: reference F0. Dots: M0TET, one colour per slot. Black crosses: more than 50 cents off.</p>
-  <table class="voices"><thead><tr><th></th><th>Reference</th><th>M0TET</th></tr></thead><tbody><tr><td class="vl">Alto</td><td><audio preload="none" controls src="audio/jac_reggae2/ref_v1.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_reggae2/pred_v1.mp3"></audio></td></tr><tr><td class="vl">Tenor</td><td><audio preload="none" controls src="audio/jac_reggae2/ref_v2.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_reggae2/pred_v2.mp3"></audio></td></tr></tbody></table>
-  <div class="all"><div><span class="lbl">All voices, reference</span><audio preload="none" controls src="audio/jac_reggae2/ref_all.mp3"></audio></div>
-    <div><span class="lbl">All voices, M0TET</span><audio preload="none" controls src="audio/jac_reggae2/pred_all.mp3"></audio></div></div>
+  <table class="voices"><thead><tr><th></th><th>Reference</th><th>M0TET</th></tr></thead><tbody><tr><td class="vl">Soprano</td><td><audio preload="none" controls src="audio/jac_popular4/ref_v1.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_popular4/pred_v1.mp3"></audio></td></tr><tr><td class="vl">Alto</td><td><audio preload="none" controls src="audio/jac_popular4/ref_v2.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_popular4/pred_v2.mp3"></audio></td></tr><tr><td class="vl">Tenor</td><td><audio preload="none" controls src="audio/jac_popular4/ref_v3.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_popular4/pred_v3.mp3"></audio></td></tr><tr><td class="vl">Bass</td><td><audio preload="none" controls src="audio/jac_popular4/ref_v4.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_popular4/pred_v4.mp3"></audio></td></tr></tbody></table>
+  <div class="all"><div><span class="lbl">All voices, reference</span><audio preload="none" controls src="audio/jac_popular4/ref_all.mp3"></audio></div>
+    <div><span class="lbl">All voices, M0TET</span><audio preload="none" controls src="audio/jac_popular4/pred_all.mp3"></audio></div></div>
+</article>
+<article class="card" data-id="jac_bossa" data-dur="29.994" data-l="0.075" data-r="0.99">
+  <div class="card-h"><h3>jaCappella &mdash; Bossa nova &ldquo;Ryousen&rdquo;</h3>
+    <span class="badge mid">5 voices &middot; F1 0.71</span></div>
+  <p class="clip">20&ndash;50 s of the recording</p>
+  <div class="mix"><span class="lbl">Mixture (input)</span><audio preload="none" controls src="audio/jac_bossa/mixture.mp3"></audio></div>
+  <div class="plot"><img loading="lazy" src="images/f0/jac_bossa.png" alt="Reference and predicted F0, jaCappella &mdash; Bossa nova &ldquo;Ryousen&rdquo;"><div class="playhead"></div></div>
+  <p class="cap">Faded lines: reference F0. Dots: M0TET, one colour per slot. Black crosses: more than 50 cents off.</p>
+  <table class="voices"><thead><tr><th></th><th>Reference</th><th>M0TET</th></tr></thead><tbody><tr><td class="vl">Lead</td><td><audio preload="none" controls src="audio/jac_bossa/ref_v1.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_bossa/pred_v1.mp3"></audio></td></tr><tr><td class="vl">Soprano</td><td><audio preload="none" controls src="audio/jac_bossa/ref_v2.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_bossa/pred_v2.mp3"></audio></td></tr><tr><td class="vl">Alto</td><td><audio preload="none" controls src="audio/jac_bossa/ref_v3.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_bossa/pred_v3.mp3"></audio></td></tr><tr><td class="vl">Tenor</td><td><audio preload="none" controls src="audio/jac_bossa/ref_v4.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_bossa/pred_v4.mp3"></audio></td></tr><tr><td class="vl">Bass</td><td><audio preload="none" controls src="audio/jac_bossa/ref_v5.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_bossa/pred_v5.mp3"></audio></td></tr></tbody></table>
+  <div class="all"><div><span class="lbl">All voices, reference</span><audio preload="none" controls src="audio/jac_bossa/ref_all.mp3"></audio></div>
+    <div><span class="lbl">All voices, M0TET</span><audio preload="none" controls src="audio/jac_bossa/pred_all.mp3"></audio></div></div>
 </article></div>
   <h3 class="set">Dagstuhl ChoirSet</h3>
-  <p class="setnote">SATB quartet recordings with manually annotated F0; a dataset M0TET never saw in training.</p>
   <div class="grid">
 <article class="card" data-id="dcs_a" data-dur="29.994" data-l="0.075" data-r="0.99">
   <div class="card-h"><h3>Dagstuhl ChoirSet &mdash; Quartet A</h3>
@@ -206,25 +164,6 @@ footer{max-width:1100px;margin:40px auto 0;padding:24px 16px 60px;color:var(--mu
   jaCappella, where two voices swap their pitch order. Accuracy falls as voices are added: five voices,
   where lead and soprano often share a register, remain the hardest case.</p>
 </div></section>
-
-<section id="method">
-  <h2>Method</h2>
-  <div class="arch">
-    <div class="blk"><b>Input</b><span>44.1 kHz audio &rarr; linear-frequency STFT (2048 / hop 256, up to 7.7 kHz) + frame-to-frame phase difference</span></div>
-    <div class="arr">&rarr;</div>
-    <div class="blk"><b>Conv2D pre-net</b><span>local time&ndash;frequency patterns, projected to 256 dims per frame</span></div>
-    <div class="arr">&rarr;</div>
-    <div class="blk"><b>Conformer &times;12</b><span>self-attention with rotary positions + depthwise convolution over a 30 s segment</span></div>
-    <div class="arr">&rarr;</div>
-    <div class="blk out"><b>5 slots</b><span>each: pitch over 360 bins (20 cents from C1), voicing, 64-d timbre embedding</span></div>
-  </div>
-  <figure><img loading="lazy" src="images/infonce_mod.png" alt="Slot-Batch Contrastive Learning">
-    <figcaption>Slot-Batch Contrastive Learning. Left: within a segment, the voiced frames of each slot define a
-    slot mean. Right: every frame embedding (anchor) is pulled toward its own slot mean and pushed away from all
-    other active slot means in the minibatch.</figcaption></figure>
-  <figure style="max-width:620px"><img loading="lazy" src="images/gradient_update_viz.png" alt="SBCL gradient">
-    <figcaption>The SBCL gradient moves an embedding from the weighted centroid of the negatives toward its positive slot mean.</figcaption></figure>
-</section>
 
 <section id="usage"><div class="prose">
   <h2>Usage</h2>
