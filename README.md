@@ -5,8 +5,7 @@ F0 track per singer. It needs no Soprano/Alto/Tenor/Bass labels. Each of its 5 o
 within a 30 s segment, and a 64-d timbre embedding per slot links the slots across segments, so a slot follows
 the same singer through a whole song.
 
-> **Private preview.** Weights and code are shared for research use before publication. Please do not
-> redistribute. License and citation will be added with the paper.
+**[Project page](https://junst.github.io/M0TET/)** · **[Weights on Hugging Face](https://huggingface.co/solbon1212/m0tet)** · AAAI 2027
 
 ## Install
 
@@ -15,8 +14,8 @@ git clone https://github.com/Junst/M0TET.git && cd M0TET
 pip install -e .            # torch, torchaudio, safetensors, huggingface_hub, ...
 ```
 
-The weights are in the private Hugging Face repo `solbon1212/m0tet` (folder `linear/`). They download on first
-use; log in once with `huggingface-cli login` using an account that has read access.
+The weights are on the Hugging Face Hub, [`solbon1212/m0tet`](https://huggingface.co/solbon1212/m0tet) (folder
+`linear/`), and download on first use.
 
 ## Usage
 
@@ -65,7 +64,7 @@ number of simultaneous voices:
 | pitch F1 | .940 | .897 | .816 | .660 | .889 |
 
 Dagstuhl ChoirSet (manual F0, unseen in training): .809. Accuracy drops with the number of voices; five-voice
-mixtures are the weakest case and an improved model is in training.
+mixtures are the weakest case.
 
 ## Limitations
 
@@ -73,3 +72,19 @@ mixtures are the weakest case and an improved model is in training.
   to name them.
 - Trained on a cappella singing. Accompaniment, heavy reverb or more than five voices are out of distribution.
 - Stitching across segments can swap two slots when two voices have similar timbre; check `slot_perms`.
+
+## License
+
+Code and weights are released under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (non-commercial
+use only), as the training data include corpora restricted to non-commercial use (e.g., jaCappella).
+
+## Citation
+
+```bibtex
+@inproceedings{koh2027m0tet,
+  title     = {{M0TET}: Role-agnostic Multi-pitch Estimation for Vocal Ensembles},
+  author    = {Koh, Junyoung and Dong, Hao-Wen},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}
+```

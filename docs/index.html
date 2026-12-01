@@ -2,6 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>M0TET</title>
+<script>(function(){var t="light";try{t=localStorage.getItem("m0tet-theme")||"light"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
 <meta name="description" content="M0TET: role-agnostic multi-pitch estimation for vocal ensembles, one F0 track per singer.">
 <style>
 :root{--bg:#fbfbfd;--card:#fff;--fg:#1b1d23;--mut:#5f6573;--line:#e3e5ea;--acc:#3b5bdb;--soft:#eef1fb;
@@ -17,8 +18,8 @@ header{max-width:1100px;margin:0 auto;padding:56px 16px 18px;text-align:center}
 header h1{margin:0;font-size:44px;letter-spacing:.5px}
 header .sub{margin:8px auto 0;max-width:720px;font-size:19px;color:var(--mut)}
 .links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
-.links a{text-decoration:none;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-weight:600;font-size:14px}
-.links a.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.links a{text-decoration:none;padding:8px 16px;border-radius:999px;border:1.5px solid var(--mut);background:var(--card);color:var(--fg);font-weight:600;font-size:14px}
+.links a.primary{background:var(--acc);border-color:var(--fg);color:#fff}
 nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
 nav div{max-width:1100px;margin:0 auto;display:flex;gap:4px;justify-content:center;flex-wrap:wrap;padding:10px 16px}
 nav a{text-decoration:none;color:var(--mut);font-weight:600;font-size:14px;padding:6px 12px;border-radius:8px}
@@ -66,23 +67,36 @@ figure img{width:100%;border-radius:8px;background:#fff;display:block}
 figcaption{color:var(--mut);font-size:14px;margin-top:8px}
 pre{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto;font-size:13.5px;line-height:1.5}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.theme{position:absolute;top:16px;right:16px;padding:7px 14px;border-radius:999px;border:1.5px solid var(--fg);background:var(--fg);color:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.25);font-family:inherit;font-weight:600;font-size:14px;line-height:1;cursor:pointer;min-height:36px}
+header{position:relative}
+.dsel{display:flex;gap:4px;margin-left:12px;padding-left:12px;border-left:1.5px solid var(--line)}
+.dsel button{font-weight:600;font-size:14px;line-height:1;font-family:inherit;padding:6px 12px;border-radius:8px;border:1.5px solid var(--mut);background:var(--card);color:var(--fg);cursor:pointer}
+.dsel button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.dset[hidden]{display:none}
+.plot svg{display:block;width:100%;height:auto;cursor:pointer;background:#fff}
+.plot svg .vt{pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.legend button{font-family:inherit;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;border:1.5px solid var(--c);background:var(--card);color:var(--fg);cursor:pointer;display:flex;align-items:center;gap:6px}
+.legend button i{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block}
+.legend button[aria-pressed="true"]{background:var(--c);color:#fff}
 footer{max-width:1100px;margin:40px auto 0;padding:24px 16px 60px;color:var(--mut);font-size:13.5px;border-top:1px solid var(--line)}
 </style></head><body>
 <header>
+  <button class="theme" id="themeBtn" type="button" aria-label="Switch to dark mode">Dark mode</button>
   <h1>M0TET</h1>
   <p class="sub">Role-agnostic multi-pitch estimation for vocal ensembles</p>
   <div class="links">
     <a class="primary" href="#demos">Audio demos</a>
     <a href="https://github.com/Junst/M0TET">Code</a>
-    <a href="https://huggingface.co/solbon1212/m0tet">Model weights</a>
+    <a href="https://huggingface.co/solbon1212/m0tet">Model weights (Hugging Face)</a>
   </div>
 </header>
-<nav><div><a href="#demos">Demos</a><a href="#results">Results</a><a href="#usage">Usage</a></div></nav>
+<nav><div><a href="#demos">Demos</a><a href="#results">Results</a><a href="#usage">Usage</a><span class="dsel" id="dsel"><button type="button" data-set="jac" aria-pressed="true">jaCappella</button><button type="button" data-set="dcs" aria-pressed="false">Dagstuhl</button></span></div></nav>
 
 <section id="demos">
   <h2>Audio demos</h2>
+  <div class="dset" data-set="jac">
   <h3 class="set">jaCappella test split</h3>
-  <p class="setnote">Japanese a cappella songs in ten genres; lead, soprano, alto, tenor and bass, from 2 to 5 voices at once.</p>
   <div class="grid">
 <article class="card" data-id="jac_reggae2" data-dur="29.994" data-l="0.075" data-r="0.99">
   <div class="card-h"><h3>jaCappella &mdash; Reggae &ldquo;Shoujouji no tanukibayashi&rdquo;</h3>
@@ -90,7 +104,7 @@ footer{max-width:1100px;margin:40px auto 0;padding:24px 16px 60px;color:var(--mu
   <p class="clip">10&ndash;40 s of the recording</p>
   <div class="mix"><span class="lbl">Mixture (input)</span><audio preload="none" controls src="audio/jac_reggae2/mixture.mp3"></audio></div>
   <div class="plot"><img loading="lazy" src="images/f0/jac_reggae2.png" alt="Reference and predicted F0, jaCappella &mdash; Reggae &ldquo;Shoujouji no tanukibayashi&rdquo;"><div class="playhead"></div></div>
-  <p class="cap">Faded lines: reference F0. Dots: M0TET, one colour per slot. Black crosses: more than 50 cents off.</p>
+  <div class="legend"></div><p class="cap">Faded lines: reference F0. Solid lines: M0TET, one colour per voice. Click a line to hear that voice from there, or a voice button to hear it from the start.</p>
   <table class="voices"><thead><tr><th></th><th>Reference</th><th>M0TET</th></tr></thead><tbody><tr><td class="vl">Alto</td><td><audio preload="none" controls src="audio/jac_reggae2/ref_v1.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_reggae2/pred_v1.mp3"></audio></td></tr><tr><td class="vl">Tenor</td><td><audio preload="none" controls src="audio/jac_reggae2/ref_v2.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_reggae2/pred_v2.mp3"></audio></td></tr></tbody></table>
   <div class="all"><div><span class="lbl">All voices, reference</span><audio preload="none" controls src="audio/jac_reggae2/ref_all.mp3"></audio></div>
     <div><span class="lbl">All voices, M0TET</span><audio preload="none" controls src="audio/jac_reggae2/pred_all.mp3"></audio></div></div>
@@ -101,7 +115,7 @@ footer{max-width:1100px;margin:40px auto 0;padding:24px 16px 60px;color:var(--mu
   <p class="clip">15&ndash;45 s of the recording</p>
   <div class="mix"><span class="lbl">Mixture (input)</span><audio preload="none" controls src="audio/jac_edm3/mixture.mp3"></audio></div>
   <div class="plot"><img loading="lazy" src="images/f0/jac_edm3.png" alt="Reference and predicted F0, jaCappella &mdash; EDM &ldquo;Koganemushi&rdquo;"><div class="playhead"></div></div>
-  <p class="cap">Faded lines: reference F0. Dots: M0TET, one colour per slot. Black crosses: more than 50 cents off.</p>
+  <div class="legend"></div><p class="cap">Faded lines: reference F0. Solid lines: M0TET, one colour per voice. Click a line to hear that voice from there, or a voice button to hear it from the start.</p>
   <table class="voices"><thead><tr><th></th><th>Reference</th><th>M0TET</th></tr></thead><tbody><tr><td class="vl">Lead</td><td><audio preload="none" controls src="audio/jac_edm3/ref_v1.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_edm3/pred_v1.mp3"></audio></td></tr><tr><td class="vl">Tenor</td><td><audio preload="none" controls src="audio/jac_edm3/ref_v2.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_edm3/pred_v2.mp3"></audio></td></tr><tr><td class="vl">Bass</td><td><audio preload="none" controls src="audio/jac_edm3/ref_v3.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_edm3/pred_v3.mp3"></audio></td></tr></tbody></table>
   <div class="all"><div><span class="lbl">All voices, reference</span><audio preload="none" controls src="audio/jac_edm3/ref_all.mp3"></audio></div>
     <div><span class="lbl">All voices, M0TET</span><audio preload="none" controls src="audio/jac_edm3/pred_all.mp3"></audio></div></div>
@@ -112,7 +126,7 @@ footer{max-width:1100px;margin:40px auto 0;padding:24px 16px 60px;color:var(--mu
   <p class="clip">25&ndash;55 s of the recording</p>
   <div class="mix"><span class="lbl">Mixture (input)</span><audio preload="none" controls src="audio/jac_popular4/mixture.mp3"></audio></div>
   <div class="plot"><img loading="lazy" src="images/f0/jac_popular4.png" alt="Reference and predicted F0, jaCappella &mdash; Popular &ldquo;Yuki&rdquo;"><div class="playhead"></div></div>
-  <p class="cap">Faded lines: reference F0. Dots: M0TET, one colour per slot. Black crosses: more than 50 cents off.</p>
+  <div class="legend"></div><p class="cap">Faded lines: reference F0. Solid lines: M0TET, one colour per voice. Click a line to hear that voice from there, or a voice button to hear it from the start.</p>
   <table class="voices"><thead><tr><th></th><th>Reference</th><th>M0TET</th></tr></thead><tbody><tr><td class="vl">Soprano</td><td><audio preload="none" controls src="audio/jac_popular4/ref_v1.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_popular4/pred_v1.mp3"></audio></td></tr><tr><td class="vl">Alto</td><td><audio preload="none" controls src="audio/jac_popular4/ref_v2.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_popular4/pred_v2.mp3"></audio></td></tr><tr><td class="vl">Tenor</td><td><audio preload="none" controls src="audio/jac_popular4/ref_v3.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_popular4/pred_v3.mp3"></audio></td></tr><tr><td class="vl">Bass</td><td><audio preload="none" controls src="audio/jac_popular4/ref_v4.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_popular4/pred_v4.mp3"></audio></td></tr></tbody></table>
   <div class="all"><div><span class="lbl">All voices, reference</span><audio preload="none" controls src="audio/jac_popular4/ref_all.mp3"></audio></div>
     <div><span class="lbl">All voices, M0TET</span><audio preload="none" controls src="audio/jac_popular4/pred_all.mp3"></audio></div></div>
@@ -123,11 +137,13 @@ footer{max-width:1100px;margin:40px auto 0;padding:24px 16px 60px;color:var(--mu
   <p class="clip">20&ndash;50 s of the recording</p>
   <div class="mix"><span class="lbl">Mixture (input)</span><audio preload="none" controls src="audio/jac_bossa/mixture.mp3"></audio></div>
   <div class="plot"><img loading="lazy" src="images/f0/jac_bossa.png" alt="Reference and predicted F0, jaCappella &mdash; Bossa nova &ldquo;Ryousen&rdquo;"><div class="playhead"></div></div>
-  <p class="cap">Faded lines: reference F0. Dots: M0TET, one colour per slot. Black crosses: more than 50 cents off.</p>
+  <div class="legend"></div><p class="cap">Faded lines: reference F0. Solid lines: M0TET, one colour per voice. Click a line to hear that voice from there, or a voice button to hear it from the start.</p>
   <table class="voices"><thead><tr><th></th><th>Reference</th><th>M0TET</th></tr></thead><tbody><tr><td class="vl">Lead</td><td><audio preload="none" controls src="audio/jac_bossa/ref_v1.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_bossa/pred_v1.mp3"></audio></td></tr><tr><td class="vl">Soprano</td><td><audio preload="none" controls src="audio/jac_bossa/ref_v2.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_bossa/pred_v2.mp3"></audio></td></tr><tr><td class="vl">Alto</td><td><audio preload="none" controls src="audio/jac_bossa/ref_v3.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_bossa/pred_v3.mp3"></audio></td></tr><tr><td class="vl">Tenor</td><td><audio preload="none" controls src="audio/jac_bossa/ref_v4.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_bossa/pred_v4.mp3"></audio></td></tr><tr><td class="vl">Bass</td><td><audio preload="none" controls src="audio/jac_bossa/ref_v5.mp3"></audio></td><td><audio preload="none" controls src="audio/jac_bossa/pred_v5.mp3"></audio></td></tr></tbody></table>
   <div class="all"><div><span class="lbl">All voices, reference</span><audio preload="none" controls src="audio/jac_bossa/ref_all.mp3"></audio></div>
     <div><span class="lbl">All voices, M0TET</span><audio preload="none" controls src="audio/jac_bossa/pred_all.mp3"></audio></div></div>
 </article></div>
+  </div>
+  <div class="dset" data-set="dcs" hidden>
   <h3 class="set">Dagstuhl ChoirSet</h3>
   <div class="grid">
 <article class="card" data-id="dcs_a" data-dur="29.994" data-l="0.075" data-r="0.99">
@@ -136,7 +152,7 @@ footer{max-width:1100px;margin:40px auto 0;padding:24px 16px 60px;color:var(--mu
   <p class="clip">110&ndash;140 s of the recording</p>
   <div class="mix"><span class="lbl">Mixture (input)</span><audio preload="none" controls src="audio/dcs_a/mixture.mp3"></audio></div>
   <div class="plot"><img loading="lazy" src="images/f0/dcs_a.png" alt="Reference and predicted F0, Dagstuhl ChoirSet &mdash; Quartet A"><div class="playhead"></div></div>
-  <p class="cap">Faded lines: reference F0. Dots: M0TET, one colour per slot. Black crosses: more than 50 cents off.</p>
+  <div class="legend"></div><p class="cap">Faded lines: reference F0. Solid lines: M0TET, one colour per voice. Click a line to hear that voice from there, or a voice button to hear it from the start.</p>
   <table class="voices"><thead><tr><th></th><th>Reference</th><th>M0TET</th></tr></thead><tbody><tr><td class="vl">Soprano</td><td><audio preload="none" controls src="audio/dcs_a/ref_v1.mp3"></audio></td><td><audio preload="none" controls src="audio/dcs_a/pred_v1.mp3"></audio></td></tr><tr><td class="vl">Alto</td><td><audio preload="none" controls src="audio/dcs_a/ref_v2.mp3"></audio></td><td><audio preload="none" controls src="audio/dcs_a/pred_v2.mp3"></audio></td></tr><tr><td class="vl">Tenor</td><td><audio preload="none" controls src="audio/dcs_a/ref_v3.mp3"></audio></td><td><audio preload="none" controls src="audio/dcs_a/pred_v3.mp3"></audio></td></tr><tr><td class="vl">Bass</td><td><audio preload="none" controls src="audio/dcs_a/ref_v4.mp3"></audio></td><td><audio preload="none" controls src="audio/dcs_a/pred_v4.mp3"></audio></td></tr></tbody></table>
   <div class="all"><div><span class="lbl">All voices, reference</span><audio preload="none" controls src="audio/dcs_a/ref_all.mp3"></audio></div>
     <div><span class="lbl">All voices, M0TET</span><audio preload="none" controls src="audio/dcs_a/pred_all.mp3"></audio></div></div>
@@ -147,11 +163,12 @@ footer{max-width:1100px;margin:40px auto 0;padding:24px 16px 60px;color:var(--mu
   <p class="clip">85&ndash;115 s of the recording</p>
   <div class="mix"><span class="lbl">Mixture (input)</span><audio preload="none" controls src="audio/dcs_b/mixture.mp3"></audio></div>
   <div class="plot"><img loading="lazy" src="images/f0/dcs_b.png" alt="Reference and predicted F0, Dagstuhl ChoirSet &mdash; Quartet B"><div class="playhead"></div></div>
-  <p class="cap">Faded lines: reference F0. Dots: M0TET, one colour per slot. Black crosses: more than 50 cents off.</p>
+  <div class="legend"></div><p class="cap">Faded lines: reference F0. Solid lines: M0TET, one colour per voice. Click a line to hear that voice from there, or a voice button to hear it from the start.</p>
   <table class="voices"><thead><tr><th></th><th>Reference</th><th>M0TET</th></tr></thead><tbody><tr><td class="vl">Soprano</td><td><audio preload="none" controls src="audio/dcs_b/ref_v1.mp3"></audio></td><td><audio preload="none" controls src="audio/dcs_b/pred_v1.mp3"></audio></td></tr><tr><td class="vl">Alto</td><td><audio preload="none" controls src="audio/dcs_b/ref_v2.mp3"></audio></td><td><audio preload="none" controls src="audio/dcs_b/pred_v2.mp3"></audio></td></tr><tr><td class="vl">Tenor</td><td><audio preload="none" controls src="audio/dcs_b/ref_v3.mp3"></audio></td><td><audio preload="none" controls src="audio/dcs_b/pred_v3.mp3"></audio></td></tr><tr><td class="vl">Bass</td><td><audio preload="none" controls src="audio/dcs_b/ref_v4.mp3"></audio></td><td><audio preload="none" controls src="audio/dcs_b/pred_v4.mp3"></audio></td></tr></tbody></table>
   <div class="all"><div><span class="lbl">All voices, reference</span><audio preload="none" controls src="audio/dcs_b/ref_all.mp3"></audio></div>
     <div><span class="lbl">All voices, M0TET</span><audio preload="none" controls src="audio/dcs_b/pred_all.mp3"></audio></div></div>
 </article></div>
+  </div>
 </section>
 
 <section id="results"><div class="prose">
@@ -181,18 +198,62 @@ out["f0"]      # (5, T) Hz per slot, 0 where silent
 out["times"]   # (T,) seconds</code></pre>
 </div></section>
 
-<footer>M0TET &middot; Paper and citation will be added upon publication. Demo excerpts from the jaCappella corpus
+<footer>M0TET &middot; Junyoung Koh and Hao-Wen Dong, AAAI 2027. Demo excerpts from the jaCappella corpus
 and Dagstuhl ChoirSet are used under their respective licenses for research demonstration.</footer>
 
 <script>
-document.querySelectorAll('.card').forEach(c => {
-  const plot = c.querySelector('.plot'), line = c.querySelector('.playhead'), aud = c.querySelectorAll('audio');
-  const dur = +c.dataset.dur, L = +c.dataset.l, R = +c.dataset.r;
-  aud.forEach(a => {
-    a.addEventListener('play', () => { document.querySelectorAll('audio').forEach(o => { if (o !== a) o.pause(); }); plot.classList.add('playing'); });
-    a.addEventListener('timeupdate', () => { const f = Math.max(0, Math.min(1, a.currentTime / dur)); line.style.left = ((L + f * (R - L)) * 100).toFixed(2) + '%'; });
-    a.addEventListener('ended', () => plot.classList.remove('playing'));
+(function(){
+  var b=document.getElementById('themeBtn'),root=document.documentElement;
+  function sync(){var d=root.getAttribute('data-theme')==='dark';b.textContent=d?'Light mode':'Dark mode';b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');}
+  b.addEventListener('click',function(){var t=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',t);try{localStorage.setItem('m0tet-theme',t)}catch(e){}sync();});
+  sync();
+})();
+const COLS=['#d6336c','#1c7ed6','#2f9e44','#e8590c','#7048e8'];
+const NAMES={lead_vocal:'Lead',soprano:'Soprano',alto:'Alto',tenor:'Tenor',bass:'Bass',S1:'Soprano',S2:'Soprano',A1:'Alto',A2:'Alto',T1:'Tenor',T2:'Tenor',B1:'Bass',B2:'Bass'};
+const dsel=document.getElementById('dsel');
+dsel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  dsel.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.querySelectorAll('.dset').forEach(d=>d.hidden=d.dataset.set!==b.dataset.set);
+  document.querySelectorAll('audio').forEach(a=>a.pause());});
+function voiceAudios(c){return [...c.querySelectorAll('table.voices audio[src*="pred_v"]')];}
+function setup(c, D){
+  const plot=c.querySelector('.plot'), line=c.querySelector('.playhead'), dur=+c.dataset.dur;
+  let L=+c.dataset.l, R=+c.dataset.r;
+  const va=voiceAudios(c), leg=c.querySelector('.legend');
+  if(D){
+    const W=1000,H=360,P={l:44,r:8,t:10,b:28}, hop=D.hop_s, n=D.pred[0].length;
+    const all=[].concat(...D.ref,...D.pred).filter(v=>v>0).map(v=>Math.log2(v));
+    const lo=Math.floor(Math.min(...all)*12)/12-0.1, hi=Math.ceil(Math.max(...all)*12)/12+0.1;
+    const X=t=>P.l+(t/(n*hop))*(W-P.l-P.r), Y=f=>P.t+(1-(Math.log2(f)-lo)/(hi-lo))*(H-P.t-P.b);
+    const path=a=>{let d='',on=false;a.forEach((f,i)=>{if(f>0){d+=(on?'L':'M')+X(i*hop).toFixed(1)+' '+Y(f).toFixed(1);on=true}else on=false});return d};
+    let g='';
+    for(let o=Math.ceil(lo);o<=hi;o++){const y=P.t+(1-(o-lo)/(hi-lo))*(H-P.t-P.b);g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}" stroke="#dee2e6"/><text x="${P.l-6}" y="${y+4}" font-size="12" text-anchor="end" fill="#868e96">C${o-4}</text>`}
+    for(let t=0;t<=n*hop;t+=5){g+=`<text x="${X(t)}" y="${H-8}" font-size="12" text-anchor="middle" fill="#868e96">${t}s</text>`}
+    D.ref.forEach((a,k)=>g+=`<path class="vt" d="${path(a)}" stroke="${COLS[k%5]}" stroke-opacity=".28" stroke-width="7" fill="none" stroke-linecap="round"/>`);
+    D.pred.forEach((a,k)=>g+=`<path class="vt pv" data-k="${k}" d="${path(a)}" stroke="${COLS[k%5]}" stroke-width="2.2" fill="none"/>`);
+    plot.querySelector('img').style.display='none';
+    plot.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Reference and predicted F0 per voice; click a line to play that voice">${g}</svg>`);
+    L=P.l/W; R=(W-P.r)/W;
+    const svg=plot.querySelector('svg');
+    svg.addEventListener('click',ev=>{
+      const r=svg.getBoundingClientRect(), x=(ev.clientX-r.left)/r.width*W, y=(ev.clientY-r.top)/r.height*H;
+      const t=Math.max(0,(x-P.l)/(W-P.l-P.r)*n*hop), i=Math.min(n-1,Math.round(t/hop));
+      let best=-1,bd=1e9;
+      D.pred.forEach((a,k)=>{[a,D.ref[k]].forEach(arr=>{for(let d=-8;d<=8;d++){const f=arr[i+d];if(f>0){const dist=Math.abs(Y(f)-y)+Math.abs(d)*0.5;if(dist<bd){bd=dist;best=k}}}})});
+      if(best>=0&&bd<40&&va[best]){const a=va[best];a.currentTime=Math.min(t,dur-0.05);a.play();}
+    });
+    leg.innerHTML=D.voices.map((v,k)=>`<button type="button" data-k="${k}" style="--c:${COLS[k%5]}"><i></i>${NAMES[v]||v}</button>`).join('');
+    leg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=va[+b.dataset.k];if(!a)return;if(!a.paused){a.pause();return}a.currentTime=0;a.play();});
+  }
+  const hl=k=>{plot.querySelectorAll('.pv').forEach(p=>p.setAttribute('stroke-width',+p.dataset.k===k?4:2.2));leg&&leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===k));};
+  c.querySelectorAll('audio').forEach(a=>{
+    const k=va.indexOf(a);
+    a.addEventListener('play',()=>{document.querySelectorAll('audio').forEach(o=>{if(o!==a)o.pause()});plot.classList.add('playing');hl(k)});
+    a.addEventListener('pause',()=>{plot.classList.remove('playing');hl(-1)});
+    a.addEventListener('timeupdate',()=>{const f=Math.max(0,Math.min(1,a.currentTime/dur));line.style.left=((L+f*(R-L))*100).toFixed(2)+'%'});
+    a.addEventListener('ended',()=>{plot.classList.remove('playing');hl(-1)});
   });
-});
+}
+fetch('f0.json').then(r=>r.json()).catch(()=>({})).then(J=>document.querySelectorAll('.card').forEach(c=>setup(c,J[c.dataset.id])));
 </script>
 </body></html>
