@@ -63,9 +63,6 @@ number of simultaneous voices:
 |---|---|---|---|---|---|
 | pitch F1 | .940 | .897 | .816 | .660 | .889 |
 
-Dagstuhl ChoirSet (manual F0, unseen in training): .809. Accuracy drops with the number of voices; five-voice
-mixtures are the weakest case.
-
 ## Limitations
 
 - Slots are not SATB roles. Which slot a voice lands in is arbitrary; use pitch range or the timbre embeddings
