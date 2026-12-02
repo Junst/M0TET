@@ -91,6 +91,8 @@ header{position:relative}
 .livecard .plot svg{cursor:pointer}
 .livebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 8px}.livebar .legend{margin:0}
 .play{font-family:inherit;font-weight:700;font-size:14px;padding:7px 16px;border-radius:999px;border:1.5px solid var(--fg);background:var(--fg);color:var(--bg);cursor:pointer;min-width:92px}
+.zoom{display:flex;gap:4px;margin-left:auto}.zoom button{font-family:inherit;font-weight:700;font-size:13px;min-width:32px;padding:4px 10px;border-radius:8px;border:1.5px solid var(--mut);background:var(--card);color:var(--fg);cursor:pointer}
+.overview{display:block;width:100%;height:auto;margin-top:6px;cursor:pointer;background:#fff;border-radius:6px;border:1px solid var(--line)}
 footer{max-width:1100px;margin:40px auto 0;padding:24px 16px 60px;color:var(--mut);font-size:13.5px;border-top:1px solid var(--line)}
 </style></head><body>
 <header>
@@ -284,7 +286,8 @@ fetch('f0.json').then(r=>r.json()).catch(()=>({})).then(J=>document.querySelecto
 </script>
 <script>
 (function(){
-  const COLS=['#d6336c','#1c7ed6'], WIN=20, W=1000, H=280, P={l:40,r:8,t:10,b:26};
+  const COLS=['#d6336c','#1c7ed6'], W=1000, H=280, P={l:40,r:8,t:10,b:26}, OH=46;
+  let WIN=20, cur=0;
   let D=null, yt=null, ready=false, actx=null, bufs=null, nodes=[], anchor=null;
   const on=[false,false];
   const pb=document.getElementById('livePlay');
@@ -300,6 +303,22 @@ fetch('f0.json').then(r=>r.json()).catch(()=>({})).then(J=>document.querySelecto
     leg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k;on[k]=!on[k];b.setAttribute('aria-pressed',on[k]);sync(true);});
     plot.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pitch tracks per singer; click a line to jump the video there"></svg>`);
     plot.querySelector('svg').addEventListener('click',click);
+    // zoom buttons and a whole-song overview strip: jump anywhere, then zoom in or out around it
+    const zb=document.createElement('span');zb.className='zoom';
+    zb.innerHTML='<button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">&minus;</button><button type="button" data-z="all">Whole song</button>';
+    document.querySelector('.livebar').appendChild(zb);
+    const Z=[5,10,20,40,80,Math.ceil(D.dur)];
+    zb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;let i=Z.findIndex(z=>z>=WIN);if(i<0)i=Z.length-1;
+      WIN=b.dataset.z==='all'?Z[Z.length-1]:Z[Math.max(0,Math.min(Z.length-1,i+(b.dataset.z==='in'?-1:1)))];PX=(W-P.l-P.r)/WIN;track=null;last=-1;draw(cur);});
+    plot.insertAdjacentHTML('afterend',`<svg class="overview" viewBox="0 0 ${W} ${OH}" role="img" aria-label="Whole song; click to jump there"></svg>`);
+    ov=plot.nextElementSibling;
+    {const hop=D.hop_s, sx=(W-P.l-P.r)/D.dur, Yo=f=>4+(1-(Math.log2(f)-D.lo)/(D.hi-D.lo))*(OH-8);let g='';
+     D.f0.forEach((a,k)=>{let d='',st=false;for(let i=0;i<a.length;i+=4){const f=a[i];if(f>0){d+=(st?'L':'M')+(P.l+i*hop*sx).toFixed(1)+' '+Yo(f).toFixed(1);st=true}else st=false}
+       g+=`<path d="${d}" stroke="${COLS[k]}" stroke-width="1" fill="none" opacity=".8"/>`});
+     ov.innerHTML=`<rect x="${P.l}" y="0" width="${W-P.l-P.r}" height="${OH}" fill="none" stroke="#dee2e6"/>${g}<rect id="ovwin" y="1" height="${OH-2}" fill="rgba(59,91,219,.15)" stroke="#3b5bdb"/><rect id="ovph" y="0" width="2" height="${OH}" fill="#e03131"/>`;}
+    ov.addEventListener('click',ev=>{const r=ov.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W;
+      cur=Math.max(0,Math.min(D.dur-0.1,(x-P.l)/(W-P.l-P.r)*D.dur));draw(cur);
+      if(ready){yt.seekTo(cur+D.offset,true);setTimeout(()=>sync(true),300);}});
     draw(0);
     const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();   // load YouTube only when the section is near
       const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);}},{rootMargin:'400px'});
@@ -311,13 +330,14 @@ fetch('f0.json').then(r=>r.json()).catch(()=>({})).then(J=>document.querySelecto
       events:{onReady:()=>{ready=true},onStateChange:e=>{pb.innerHTML=e.data===1?'&#10074;&#10074; Pause':'&#9654; Play';sync(true);tick();}}});
   };
   const t0of=tc=>Math.max(0,Math.min(D.dur-WIN,tc-WIN*0.3));
-  const PX=(W-P.l-P.r)/WIN;                       // pixels per second
-  let track=null, last=-1;
+  let PX=(W-P.l-P.r)/WIN;                         // pixels per second
+  let track=null, last=-1, ov=null;
   function build(){                               // whole song drawn once; scrolling only moves the group
     const hop=D.hop_s, Y=f=>P.t+(1-(Math.log2(f)-D.lo)/(D.hi-D.lo))*(H-P.t-P.b);
     let grid='', g='';
     for(let o=Math.ceil(D.lo);o<=D.hi;o++){const y=Y(2**o);grid+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}" stroke="#dee2e6"/><text x="${P.l-6}" y="${y+4}" font-size="12" text-anchor="end" fill="#868e96">C${o-4}</text>`}
-    for(let t=0;t<=D.dur;t+=5){const m=Math.floor(t/60),s=String(t%60).padStart(2,'0');g+=`<text x="${(t*PX).toFixed(1)}" y="${H-8}" font-size="12" text-anchor="middle" fill="#868e96">${m}:${s}</text>`}
+    const step=WIN<=20?5:WIN<=45?10:WIN<=90?20:30;
+    for(let t=0;t<=D.dur;t+=step){const m=Math.floor(t/60),s=String(t%60).padStart(2,'0');g+=`<text x="${(t*PX).toFixed(1)}" y="${H-8}" font-size="12" text-anchor="middle" fill="#868e96">${m}:${s}</text>`}
     D.f0.forEach((a,k)=>{let d='',st=false;for(let i=0;i<a.length;i++){const f=a[i];if(f>0){d+=(st?'L':'M')+(i*hop*PX).toFixed(1)+' '+Y(f).toFixed(1);st=true}else st=false}
       g+=`<path d="${d}" stroke="${COLS[k]}" stroke-width="2.2" fill="none" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`});
     plot.querySelector('svg').innerHTML=`${grid}<clipPath id="lvclip"><rect x="${P.l}" y="0" width="${W-P.l-P.r}" height="${H}"/></clipPath><g clip-path="url(#lvclip)"><g id="lvtrack">${g}</g></g>`;
@@ -328,11 +348,13 @@ fetch('f0.json').then(r=>r.json()).catch(()=>({})).then(J=>document.querySelecto
     const t0=t0of(tc);
     if(Math.abs(t0-last)>0.01){track.setAttribute('transform',`translate(${(P.l-t0*PX).toFixed(1)},0)`);last=t0;}
     ph.style.left=((P.l+(tc-t0)*PX)/W*100).toFixed(2)+'%'; D.t0=t0;
+    if(ov){const r=ov.querySelector('#ovwin');r.setAttribute('x',(P.l+t0/D.dur*(W-P.l-P.r)).toFixed(1));r.setAttribute('width',(Math.min(WIN,D.dur)/D.dur*(W-P.l-P.r)).toFixed(1));ov.querySelector('#ovph').setAttribute('x',(P.l+tc/D.dur*(W-P.l-P.r)).toFixed(1));}
   }
   function vt(){return ready&&yt.getCurrentTime?yt.getCurrentTime()-D.offset:0}
   function playing(){return ready&&yt.getPlayerState&&yt.getPlayerState()===1}
   let wasPlaying=false;
-  function tick(){if(!D)return;const p=playing();if(!p&&!wasPlaying)return;wasPlaying=p;plot.classList.toggle('playing',p);draw(Math.max(0,vt()));sync(false);}
+  function tick(){if(!D||!ready)return;const p=playing(),t=Math.max(0,vt());plot.classList.toggle('playing',p);
+    if(p||wasPlaying||Math.abs(t-cur)>0.05){cur=t;draw(t);}wasPlaying=p;if(p||nodes.length)sync(false);}
   async function sync(force){
     const want=playing()&&on.some(Boolean);
     if(!want){stop();return}
@@ -350,7 +372,7 @@ fetch('f0.json').then(r=>r.json()).catch(()=>({})).then(J=>document.querySelecto
     const t=D.t0+(x-P.l)/(W-P.l-P.r)*WIN, i=Math.round(t/D.hop_s);
     let best=-1,bd=1e9;D.f0.forEach((a,k)=>{for(let d=-10;d<=10;d++){const f=a[i+d];if(f>0){const dist=Math.abs(D.Y(f)-y)+Math.abs(d)*0.5;if(dist<bd){bd=dist;best=k}}}});
     if(best>=0&&bd<40){on.fill(false);on[best]=true;leg.querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-pressed',on[k]));}
-    if(ready){document.querySelectorAll('audio').forEach(a=>a.pause());yt.seekTo(Math.max(0,t)+D.offset,true);yt.playVideo();setTimeout(()=>sync(true),300);}
+    cur=Math.max(0,t);if(ready){document.querySelectorAll('audio').forEach(a=>a.pause());yt.seekTo(Math.max(0,t)+D.offset,true);yt.playVideo();setTimeout(()=>sync(true),300);}
   }
 })();
 </script>
