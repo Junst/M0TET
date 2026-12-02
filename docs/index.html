@@ -87,6 +87,10 @@ header{position:relative}
 .legend button{font-family:inherit;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;border:1.5px solid var(--c);background:var(--card);color:var(--fg);cursor:pointer;display:flex;align-items:center;gap:6px}
 .legend button i{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block}
 .legend button[aria-pressed="true"]{background:var(--c);color:#fff}
+.yt{position:relative;padding-top:56.25%;margin-bottom:10px}.yt iframe,.yt #ytp{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:8px}
+.livecard .plot svg{cursor:pointer}
+.livebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 8px}.livebar .legend{margin:0}
+.play{font-family:inherit;font-weight:700;font-size:14px;padding:7px 16px;border-radius:999px;border:1.5px solid var(--fg);background:var(--fg);color:var(--bg);cursor:pointer;min-width:92px}
 footer{max-width:1100px;margin:40px auto 0;padding:24px 16px 60px;color:var(--mut);font-size:13.5px;border-top:1px solid var(--line)}
 </style></head><body>
 <header>
@@ -102,7 +106,7 @@ footer{max-width:1100px;margin:40px auto 0;padding:24px 16px 60px;color:var(--mu
     <a href="https://huggingface.co/solbon1212/m0tet"><span aria-hidden="true">&#129303;</span> Hugging Face</a>
   </div>
 </header>
-<nav><div><a href="#demos">Demos</a><a href="#results">Results</a><a href="#usage">Usage</a><span class="dsel" id="dsel"><button type="button" data-set="jac" aria-pressed="true">jaCappella</button><button type="button" data-set="dcs" aria-pressed="false">Dagstuhl</button></span></div></nav>
+<nav><div><a href="#demos">Demos</a><a href="#results">Results</a><a href="#usage">Usage</a><span class="dsel" id="dsel"><button type="button" data-set="jac" aria-pressed="true">jaCappella</button><button type="button" data-set="dcs" aria-pressed="false">Dagstuhl</button><button type="button" data-set="live" aria-pressed="false">Live</button></span></div></nav>
 
 <section id="demos">
   <h2>Audio demos</h2>
@@ -180,7 +184,20 @@ footer{max-width:1100px;margin:40px auto 0;padding:24px 16px 60px;color:var(--mu
     <div><span class="lbl">All voices, M0TET</span><audio preload="none" controls src="audio/dcs_b/pred_all.mp3"></audio></div></div>
 </article></div>
   </div>
+  <div class="dset" data-set="live" hidden>
+  <h3 class="set">Live performance (YouTube)</h3>
+  <p class="setnote">A live duet with a band. The vocals were first separated from the band with HTDemucs, then the released
+  M0TET (<code>M0TET.from_pretrained()</code>) transcribed the vocal stem. The plot follows the video: click a line to jump there,
+  and use the voice buttons to hear that voice's predicted pitch as a tone over the video.</p>
+  <article class="card livecard">
+    <div class="yt"><div id="ytp"></div></div>
+    <div class="livebar"><button type="button" class="play" id="livePlay">&#9654; Play</button><div class="legend" id="liveLeg"></div></div>
+    <div class="plot" id="livePlot"><div class="playhead" id="livePh"></div></div>
+    <p class="cap">Lines: M0TET's pitch track for each singer over a 20-second window around the playback position.</p>
+  </article>
+  </div>
 </section>
+
 
 <section id="results"><div class="prose">
   <h2>Results</h2>
@@ -222,7 +239,8 @@ const dsel=document.getElementById('dsel');
 dsel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   dsel.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
   document.querySelectorAll('.dset').forEach(d=>d.hidden=d.dataset.set!==b.dataset.set);
-  document.querySelectorAll('audio').forEach(a=>a.pause());});
+  document.querySelectorAll('audio').forEach(a=>a.pause());
+  if(b.dataset.set!=='live'&&window.liveStop)window.liveStop();});
 function voiceAudios(c){return [...c.querySelectorAll('table.voices audio[src*="pred_v"]')];}
 function setup(c, D){
   const plot=c.querySelector('.plot'), line=c.querySelector('.playhead'), dur=+c.dataset.dur;
@@ -263,5 +281,77 @@ function setup(c, D){
   });
 }
 fetch('f0.json').then(r=>r.json()).catch(()=>({})).then(J=>document.querySelectorAll('.card').forEach(c=>setup(c,J[c.dataset.id])));
+</script>
+<script>
+(function(){
+  const COLS=['#d6336c','#1c7ed6'], WIN=20, W=1000, H=280, P={l:40,r:8,t:10,b:26};
+  let D=null, yt=null, ready=false, actx=null, bufs=null, nodes=[], anchor=null;
+  const on=[false,false];
+  const pb=document.getElementById('livePlay');
+  pb.addEventListener('click',()=>{if(!ready)return;if(playing())yt.pauseVideo();else{document.querySelectorAll('audio').forEach(a=>a.pause());yt.playVideo();}});
+  window.liveStop=()=>{if(ready&&playing())yt.pauseVideo();};
+  const plot=document.getElementById('livePlot'), ph=document.getElementById('livePh'), leg=document.getElementById('liveLeg');
+  const qOff=parseFloat(new URLSearchParams(location.search).get('offset'));
+  fetch('live.json').then(r=>r.json()).then(j=>{D=j;if(!isNaN(qOff))D.offset=qOff;init();});
+  function init(){
+    const all=[].concat(...D.f0).filter(v=>v>0).map(v=>Math.log2(v));
+    D.lo=Math.floor(Math.min(...all)*12)/12-0.1; D.hi=Math.ceil(Math.max(...all)*12)/12+0.1;
+    leg.innerHTML=D.voices.map((v,k)=>`<button type="button" data-k="${k}" aria-pressed="false" style="--c:${COLS[k]}"><i></i>${v}</button>`).join('');
+    leg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k;on[k]=!on[k];b.setAttribute('aria-pressed',on[k]);sync(true);});
+    plot.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pitch tracks per singer; click a line to jump the video there"></svg>`);
+    plot.querySelector('svg').addEventListener('click',click);
+    draw(0);
+    const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();   // load YouTube only when the section is near
+      const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);}},{rootMargin:'400px'});
+    io.observe(plot);
+    setInterval(tick,250);
+  }
+  window.onYouTubeIframeAPIReady=function(){
+    yt=new YT.Player('ytp',{videoId:D.video,playerVars:{start:Math.floor(D.offset),rel:0,playsinline:1},
+      events:{onReady:()=>{ready=true},onStateChange:e=>{pb.innerHTML=e.data===1?'&#10074;&#10074; Pause':'&#9654; Play';sync(true);tick();}}});
+  };
+  const t0of=tc=>Math.max(0,Math.min(D.dur-WIN,tc-WIN*0.3));
+  const PX=(W-P.l-P.r)/WIN;                       // pixels per second
+  let track=null, last=-1;
+  function build(){                               // whole song drawn once; scrolling only moves the group
+    const hop=D.hop_s, Y=f=>P.t+(1-(Math.log2(f)-D.lo)/(D.hi-D.lo))*(H-P.t-P.b);
+    let grid='', g='';
+    for(let o=Math.ceil(D.lo);o<=D.hi;o++){const y=Y(2**o);grid+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}" stroke="#dee2e6"/><text x="${P.l-6}" y="${y+4}" font-size="12" text-anchor="end" fill="#868e96">C${o-4}</text>`}
+    for(let t=0;t<=D.dur;t+=5){const m=Math.floor(t/60),s=String(t%60).padStart(2,'0');g+=`<text x="${(t*PX).toFixed(1)}" y="${H-8}" font-size="12" text-anchor="middle" fill="#868e96">${m}:${s}</text>`}
+    D.f0.forEach((a,k)=>{let d='',st=false;for(let i=0;i<a.length;i++){const f=a[i];if(f>0){d+=(st?'L':'M')+(i*hop*PX).toFixed(1)+' '+Y(f).toFixed(1);st=true}else st=false}
+      g+=`<path d="${d}" stroke="${COLS[k]}" stroke-width="2.2" fill="none" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`});
+    plot.querySelector('svg').innerHTML=`${grid}<clipPath id="lvclip"><rect x="${P.l}" y="0" width="${W-P.l-P.r}" height="${H}"/></clipPath><g clip-path="url(#lvclip)"><g id="lvtrack">${g}</g></g>`;
+    track=plot.querySelector('#lvtrack'); D.Y=Y;
+  }
+  function draw(tc){
+    if(!track)build();
+    const t0=t0of(tc);
+    if(Math.abs(t0-last)>0.01){track.setAttribute('transform',`translate(${(P.l-t0*PX).toFixed(1)},0)`);last=t0;}
+    ph.style.left=((P.l+(tc-t0)*PX)/W*100).toFixed(2)+'%'; D.t0=t0;
+  }
+  function vt(){return ready&&yt.getCurrentTime?yt.getCurrentTime()-D.offset:0}
+  function playing(){return ready&&yt.getPlayerState&&yt.getPlayerState()===1}
+  let wasPlaying=false;
+  function tick(){if(!D)return;const p=playing();if(!p&&!wasPlaying)return;wasPlaying=p;plot.classList.toggle('playing',p);draw(Math.max(0,vt()));sync(false);}
+  async function sync(force){
+    const want=playing()&&on.some(Boolean);
+    if(!want){stop();return}
+    if(!bufs){actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+      bufs=await Promise.all([1,2].map(k=>fetch(`audio/live_c2c/synth_v${k}.mp3`).then(r=>r.arrayBuffer()).then(b=>new Promise((res,rej)=>actx.decodeAudioData(b,res,rej)))));}
+    if(actx.state==='suspended')await actx.resume();
+    const t=vt(); const drift=anchor?Math.abs((actx.currentTime-anchor.c)+anchor.t-t):1e9;
+    if(force||drift>0.15||nodes.length===0){stop();if(t<0||t>D.dur)return;
+      nodes=bufs.map((b,k)=>{const s=actx.createBufferSource();s.buffer=b;const g=actx.createGain();g.gain.value=on[k]?0.6:0;s.connect(g).connect(actx.destination);s.start(0,t);return s});
+      anchor={c:actx.currentTime,t};}
+  }
+  function stop(){nodes.forEach(s=>{try{s.stop()}catch(e){}});nodes=[];anchor=null;}
+  function click(ev){
+    const svg=ev.currentTarget, r=svg.getBoundingClientRect(), x=(ev.clientX-r.left)/r.width*W, y=(ev.clientY-r.top)/r.height*H;
+    const t=D.t0+(x-P.l)/(W-P.l-P.r)*WIN, i=Math.round(t/D.hop_s);
+    let best=-1,bd=1e9;D.f0.forEach((a,k)=>{for(let d=-10;d<=10;d++){const f=a[i+d];if(f>0){const dist=Math.abs(D.Y(f)-y)+Math.abs(d)*0.5;if(dist<bd){bd=dist;best=k}}}});
+    if(best>=0&&bd<40){on.fill(false);on[best]=true;leg.querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-pressed',on[k]));}
+    if(ready){document.querySelectorAll('audio').forEach(a=>a.pause());yt.seekTo(Math.max(0,t)+D.offset,true);yt.playVideo();setTimeout(()=>sync(true),300);}
+  }
+})();
 </script>
 </body></html>
