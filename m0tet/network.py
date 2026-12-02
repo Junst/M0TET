@@ -1,7 +1,7 @@
 """M0TET network and input front end (linear-bin STFT + frame-to-frame phase difference).
 
-Extracted unchanged from the research code so the released checkpoints load as trained. Use `m0tet.M0TET` for
-inference; this module only defines the modules and builds them from a checkpoint's `train_config.yaml`."""
+Use `m0tet.M0TET` for inference; this module defines the modules and builds them from a checkpoint's
+`train_config.yaml`."""
 from __future__ import annotations
 
 import math
@@ -22,7 +22,7 @@ F_REF = 32.70  # C1 in Hz, bin 0
 
 
 
-# ---------------------------------------------------------------- network (research code, unchanged)
+# ---------------------------------------------------------------- network
 
 class RotaryPositionalEncoding(nn.Module):
     """Rotary Positional Encoding (RoPE) for relative position awareness.
@@ -824,7 +824,7 @@ class ConformerVoiceMPE(nn.Module):
         }
 
 
-# ---------------------------------------------------------------- input features (research code, unchanged)
+# ---------------------------------------------------------------- input features
 
 def _inv_softplus(y: float) -> float:
     """x such that softplus(x) == y, so a positive default can be stored raw."""

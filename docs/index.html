@@ -4,6 +4,8 @@
 <title>M0TET</title>
 <script>(function(){var t="light";try{t=localStorage.getItem("m0tet-theme")||"light"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
 <meta name="description" content="M0TET: role-agnostic multi-pitch estimation for vocal ensembles, one F0 track per singer.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fbfbfd;--card:#fff;--fg:#1b1d23;--mut:#5f6573;--line:#e3e5ea;--acc:#3b5bdb;--soft:#eef1fb;
   --hi-bg:#e3f5ea;--hi:#187a3e;--mid-bg:#fbf1d9;--mid:#8a6100;--lo-bg:#fbe6e3;--lo:#a83226}
@@ -12,7 +14,9 @@
 :root[data-theme="dark"]{--bg:#111318;--card:#1a1d24;--fg:#e8eaf0;--mut:#9aa0ad;--line:#2a2e38;--acc:#7c9cff;--soft:#1f2433;
   --hi-bg:#143322;--hi:#6fdc97;--mid-bg:#352d12;--mid:#e8cf6b;--lo-bg:#3a1c18;--lo:#f08e7e}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Inter",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+h1,h2,h3.set{font-family:"Fraunces",Georgia,serif;font-weight:700}
+header h1{font-size:52px;letter-spacing:1px} header h1 .o{color:var(--acc)}
 a{color:var(--acc)}
 header{max-width:1100px;margin:0 auto;padding:56px 16px 18px;text-align:center}
 header h1{margin:0;font-size:44px;letter-spacing:.5px}
@@ -87,7 +91,7 @@ footer{max-width:1100px;margin:40px auto 0;padding:24px 16px 60px;color:var(--mu
 </style></head><body>
 <header>
   <button class="theme" id="themeBtn" type="button" aria-label="Switch to dark mode">Dark mode</button>
-  <h1>M0TET</h1>
+  <h1>M<span class="o">0</span>TET</h1>
   <p class="sub">Role-agnostic multi-pitch estimation for vocal ensembles</p>
   <p class="authors">Junyoung Koh<sup>1,2</sup>, Hao-Wen Dong<sup>1</sup></p>
   <p class="affil"><sup>1</sup>University of Michigan &nbsp; <sup>2</sup>Yonsei University</p>
@@ -95,7 +99,7 @@ footer{max-width:1100px;margin:40px auto 0;padding:24px 16px 60px;color:var(--mu
   <div class="links">
     <a class="primary" href="#demos">Audio demos</a>
     <a href="https://github.com/Junst/M0TET">Code</a>
-    <a href="https://huggingface.co/solbon1212/m0tet">Model weights (Hugging Face)</a>
+    <a href="https://huggingface.co/solbon1212/m0tet"><span aria-hidden="true">&#129303;</span> Hugging Face</a>
   </div>
 </header>
 <nav><div><a href="#demos">Demos</a><a href="#results">Results</a><a href="#usage">Usage</a><span class="dsel" id="dsel"><button type="button" data-set="jac" aria-pressed="true">jaCappella</button><button type="button" data-set="dcs" aria-pressed="false">Dagstuhl</button></span></div></nav>
