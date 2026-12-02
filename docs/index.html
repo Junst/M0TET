@@ -33,10 +33,11 @@ nav div{max-width:1100px;margin:0 auto;display:flex;gap:4px;justify-content:cent
 nav a{text-decoration:none;color:var(--mut);font-weight:600;font-size:14px;padding:6px 12px;border-radius:8px}
 nav a:hover{background:var(--soft);color:var(--fg)}
 section{max-width:1100px;margin:0 auto;padding:40px 16px 8px}
+#demos{max-width:1340px}
 section h2{font-size:26px;margin:0 0 12px}
 .prose{max-width:780px}
 .lead{font-size:17px}
-.grid{display:grid;grid-template-columns:1fr;gap:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 @media(max-width:860px){.grid{grid-template-columns:1fr} header h1{font-size:34px}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 8px}
 .card-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -52,7 +53,7 @@ audio{width:100%;height:34px}
 .playhead{position:absolute;top:0;bottom:12%;width:2px;background:#e03131;opacity:0;pointer-events:none;transition:opacity .2s}
 .plot.playing .playhead{opacity:.9}
 .cap{font-size:12px;color:var(--mut);margin:6px 2px 8px}
-table.voices{width:100%;border-collapse:collapse;table-layout:fixed}table.voices th:first-child{width:80px}
+table.voices{width:100%;border-collapse:collapse;table-layout:fixed}table.voices th:first-child{width:64px}
 table.voices th{font-size:12px;color:var(--mut);text-align:left;font-weight:600;padding:2px 4px}
 table.voices td{padding:2px 4px}
 td.vl{font-size:12.5px;color:var(--mut);white-space:nowrap;width:70px}
@@ -112,7 +113,7 @@ footer{max-width:1100px;margin:40px auto 0;padding:24px 16px 60px;color:var(--mu
 
 <section id="demos">
   <h2>Demos</h2>
-  <p class="setnote">Faded lines: reference F0. Solid lines: M0TET, one colour per voice. Click a line to hear that voice from there, or a voice button to hear it from the start.</p>
+  <p class="setnote" id="plotNote">Faded lines: reference F0, obtained by running a single pitch estimator on the ground truth stems. Solid lines: M0TET, one colour per voice.<br>Click a line to hear that voice from there, or a voice button to hear it from the start.</p>
   <div class="dsel" id="dsel" role="tablist" aria-label="Dataset"><button type="button" data-set="jac" aria-pressed="true">jaCappella</button><button type="button" data-set="dcs" aria-pressed="false">Dagstuhl</button><button type="button" data-set="live" aria-pressed="false">Live</button></div>
   <div class="dset" data-set="jac">
   <div class="grid">
@@ -239,6 +240,7 @@ const dsel=document.getElementById('dsel');
 dsel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   dsel.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
   document.querySelectorAll('.dset').forEach(d=>d.hidden=d.dataset.set!==b.dataset.set);
+  document.getElementById('plotNote').hidden=b.dataset.set==='live';   // the live example has no reference stems
   document.querySelectorAll('audio').forEach(a=>a.pause());
   if(b.dataset.set!=='live'&&window.liveStop)window.liveStop();});
 function voiceAudios(c){return [...c.querySelectorAll('table.voices audio[src*="pred_v"]')];}
