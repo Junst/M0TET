@@ -18,11 +18,12 @@ ap.add_argument("--model", default="solbon1212/m0tet", help="Hub repo or local f
 ap.add_argument("--subfolder", default="linear")
 ap.add_argument("--device", default=None)
 ap.add_argument("--plot", default=None, help="optional .png of the tracks")
+ap.add_argument("--decoder", default="viterbi", choices=["viterbi", "argmax"])
 a = ap.parse_args()
 
 model = M0TET.from_pretrained(a.model, subfolder=a.subfolder, device=a.device)
 audio, sr = sf.read(a.audio, dtype="float32")
-out = model.transcribe(audio, sr)
+out = model.transcribe(audio, sr, decoder=a.decoder)
 if a.out.endswith(".npz"):
     np.savez(a.out, **out)
 else:

@@ -16,6 +16,7 @@ import torchaudio.functional as AF
 import yaml
 from scipy.optimize import linear_sum_assignment
 
+from .decode import viterbi_bins
 from .network import CENTS_PER_BIN, F_REF, build_features, build_network
 
 DEFAULT_REPO = "solbon1212/m0tet"
@@ -80,10 +81,11 @@ class M0TET(nn.Module):
         o = self.model(self.feat(x[None].to(self.device)))
         return {k: o[k][0].float() for k in ("pitch_logits", "voicing_logits", "timbre_emb")}
 
-    def decode_f0(self, pitch_logits: torch.Tensor) -> torch.Tensor:
-        """(T, V, K+1) -> (T, V) Hz: posterior-weighted mean of the 9 bins around the peak (20 cents per bin)."""
+    def decode_f0(self, pitch_logits: torch.Tensor, peak: Optional[torch.Tensor] = None) -> torch.Tensor:
+        """(T, V, K+1) -> (T, V) Hz: posterior-weighted mean of the 9 bins around the peak (20 cents per bin).
+        `peak` (T, V) gives the centre bin (e.g. a Viterbi path); by default the per-frame argmax."""
         p = pitch_logits[..., : self.num_bins].softmax(-1)
-        k = p.argmax(-1)
+        k = p.argmax(-1) if peak is None else peak
         idx = (k[..., None] + torch.arange(-4, 5, device=k.device)).clamp(0, self.num_bins - 1)
         w = p.gather(-1, idx)
         cents = (idx.float() * CENTS_PER_BIN * w).sum(-1) / w.sum(-1).clamp_min(1e-8)
@@ -91,9 +93,13 @@ class M0TET(nn.Module):
 
     @torch.no_grad()
     def transcribe(self, audio: Union[np.ndarray, torch.Tensor], sr: int, segment_sec: float = 30.0,
-                   voicing_threshold: float = 0.5, stitch: bool = True) -> Dict[str, np.ndarray]:
+                   voicing_threshold: float = 0.5, stitch: bool = True,
+                   decoder: str = "viterbi") -> Dict[str, np.ndarray]:
         """Returns times (T,), f0 (V, T) Hz with 0 = silent, voicing (V, T) probability, timbre (V, D) per-slot
-        mean embedding over the whole input, and slot_perms (n_segments, V) applied by the stitching."""
+        mean embedding over the whole input, and slot_perms (n_segments, V) applied by the stitching.
+        decoder: "viterbi" (default; one smooth path per slot, see m0tet.decode) or "argmax" (per frame)."""
+        if decoder not in ("viterbi", "argmax"):
+            raise ValueError("decoder must be 'viterbi' or 'argmax'")
         x = torch.as_tensor(audio, dtype=torch.float32)
         if x.ndim == 2:                                          # (L, C) as returned by soundfile
             x = x.mean(1) if x.shape[1] < x.shape[0] else x.mean(0)
@@ -125,7 +131,11 @@ class M0TET(nn.Module):
         pl = torch.cat([o["pitch_logits"] for o in segs])
         vp = torch.cat([o["voicing_logits"] for o in segs]).sigmoid()
         tb = torch.cat([o["timbre_emb"] for o in segs])
-        f0 = self.decode_f0(pl) * (vp > voicing_threshold)
+        voiced = vp > voicing_threshold
+        peak = None
+        if decoder == "viterbi":
+            peak = viterbi_bins(pl.transpose(0, 1), voiced.t(), self.num_bins).t()
+        f0 = self.decode_f0(pl, peak) * voiced
         T = f0.shape[0]
         return {"times": np.arange(T) * self.hop / self.sr,
                 "f0": f0.T.cpu().numpy(), "voicing": vp.T.cpu().numpy(),
