@@ -356,18 +356,24 @@ fetch('f0.json').then(r=>r.json()).catch(()=>({})).then(J=>document.querySelecto
   let wasPlaying=false;
   function tick(){if(!D||!ready)return;const p=playing(),t=Math.max(0,vt());plot.classList.toggle('playing',p);
     if(p||wasPlaying||Math.abs(t-cur)>0.05){cur=t;draw(t);}wasPlaying=p;if(p||nodes.length)sync(false);}
-  async function sync(force){
+  async function sync(force){                       // pitch tones synthesised live from the F0 track (no decoded audio buffers)
     const want=playing()&&on.some(Boolean);
     if(!want){stop();return}
-    if(!bufs){actx=actx||new (window.AudioContext||window.webkitAudioContext)();
-      bufs=await Promise.all([1,2].map(k=>fetch(`audio/live_c2c/synth_v${k}.mp3`).then(r=>r.arrayBuffer()).then(b=>new Promise((res,rej)=>actx.decodeAudioData(b,res,rej)))));}
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
     if(actx.state==='suspended')await actx.resume();
-    const t=vt(); const drift=anchor?Math.abs((actx.currentTime-anchor.c)+anchor.t-t):1e9;
-    if(force||drift>0.15||nodes.length===0){stop();if(t<0||t>D.dur)return;
-      nodes=bufs.map((b,k)=>{const s=actx.createBufferSource();s.buffer=b;const g=actx.createGain();g.gain.value=on[k]?0.6:0;s.connect(g).connect(actx.destination);s.start(0,t);return s});
-      anchor={c:actx.currentTime,t};}
+    if(!nodes.length){
+      nodes=[0,1].map(k=>{const o=actx.createOscillator();o.type='triangle';const g=actx.createGain();g.gain.value=0;o.connect(g).connect(actx.destination);o.start();return {o,g,k}});
+      toneLoop();
+    }
   }
-  function stop(){nodes.forEach(s=>{try{s.stop()}catch(e){}});nodes=[];anchor=null;}
+  let raf2=0;
+  function toneLoop(){
+    if(!nodes.length)return;
+    const i=Math.round(vt()/D.hop_s), now=actx.currentTime;
+    nodes.forEach(n=>{const f=(D.f0[n.k][i])||0;if(f>0)n.o.frequency.setTargetAtTime(f,now,0.006);n.g.gain.setTargetAtTime(on[n.k]&&f>0?0.22:0,now,0.012);});
+    raf2=requestAnimationFrame(toneLoop);
+  }
+  function stop(){cancelAnimationFrame(raf2);nodes.forEach(n=>{try{n.g.gain.setTargetAtTime(0,actx.currentTime,0.01);n.o.stop(actx.currentTime+0.05)}catch(e){}});nodes=[];anchor=null;}
   function click(ev){
     const svg=ev.currentTarget, r=svg.getBoundingClientRect(), x=(ev.clientX-r.left)/r.width*W, y=(ev.clientY-r.top)/r.height*H;
     const t=D.t0+(x-P.l)/(W-P.l-P.r)*WIN, i=Math.round(t/D.hop_s);
