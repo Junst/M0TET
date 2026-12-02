@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "m0tet"
 version = "0.1.0"
 description = "M0TET: role-agnostic multi-pitch estimation for vocal ensembles"
+license = { text = "MIT" }
 requires-python = ">=3.9"
 dependencies = ["torch>=2.1", "torchaudio>=2.1", "numpy", "scipy", "pyyaml", "safetensors", "huggingface_hub", "soundfile"]
 
