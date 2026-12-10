@@ -5,7 +5,7 @@ F0 track per singer. It needs no Soprano/Alto/Tenor/Bass labels. Each of its 5 o
 within a 30 s segment, and a 64-d timbre embedding per slot links the slots across segments, so a slot follows
 the same singer through a whole song.
 
-**[Project page](https://junst.github.io/M0TET/)** · **[Weights on Hugging Face](https://huggingface.co/solbon1212/m0tet)** · AAAI 2027
+[![arXiv](https://img.shields.io/badge/arXiv-2612.08680-b31b1b?logo=arxiv&logoColor=white)](https://arxiv.org/abs/2612.08680) ![AAAI 2027](https://img.shields.io/badge/AAAI-2027-1f4e9c) [![Project page](https://img.shields.io/badge/Project-Page-2ea44f?logo=googlechrome&logoColor=white)](https://junst.github.io/M0TET/) [![GitHub](https://img.shields.io/badge/GitHub-Code-181717?logo=github&logoColor=white)](https://github.com/Junst/M0TET) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model-ffcc4d)](https://huggingface.co/solbon1212/m0tet)
 
 ## Install
 
