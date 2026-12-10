@@ -85,23 +85,23 @@ The code is released under the [MIT License](LICENSE). The model weights on the 
 ## Citation
 
 ```bibtex
-@misc{koh2026m0tet,
-  title         = {{M0TET}: Role-agnostic Multi-pitch Estimation for Vocal Ensembles},
-  author        = {Koh, Junyoung and Dong, Hao-Wen},
-  year          = {2026},
-  eprint        = {2612.08680},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.SD},
-  url           = {https://arxiv.org/abs/2612.08680}
+@misc{koh2026m0tetroleagnosticmultipitchestimation,
+      title={M0TET: Role-agnostic Multi-pitch Estimation for Vocal Ensembles}, 
+      author={Junyoung Koh and Hao-Wen Dong},
+      year={2026},
+      eprint={2612.08680},
+      archivePrefix={arXiv},
+      primaryClass={cs.SD},
+      url={https://arxiv.org/abs/2612.08680}, 
 }
 
-@misc{koh2026revisiting,
-  title         = {Revisiting Input Time-frequency Representations in Multi-pitch Estimation for Vocal Ensembles},
-  author        = {Koh, Junyoung and Dong, Hao-Wen},
-  year          = {2026},
-  eprint        = {2610.03656},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.SD},
-  url           = {https://arxiv.org/abs/2610.03656}
+@misc{koh2026revisitinginputtimefrequencyrepresentations,
+      title={Revisiting Input Time-frequency Representations in Multi-pitch Estimation for Vocal Ensembles}, 
+      author={Junyoung Koh and Hao-Wen Dong},
+      year={2026},
+      eprint={2610.03656},
+      archivePrefix={arXiv},
+      primaryClass={cs.SD},
+      url={https://arxiv.org/abs/2610.03656}, 
 }
 ```
