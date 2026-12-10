@@ -110,7 +110,7 @@ footer{max-width:1100px;margin:40px auto 0;padding:24px 16px 60px;color:var(--mu
     <a href="https://huggingface.co/solbon1212/m0tet"><span aria-hidden="true">&#129303;</span> Hugging Face</a>
   </div>
 </header>
-<nav><div><a href="#demos">Demos</a><a href="#results">Results</a><a href="#usage">Usage</a></div></nav>
+<nav><div><a href="#demos">Demos</a><a href="#results">Results</a><a href="#usage">Usage</a><a href="#citation">Citation</a></div></nav>
 
 <section id="demos">
   <h2>Demos</h2>
@@ -223,6 +223,29 @@ audio, sr = sf.read("ensemble.wav")
 out = model.transcribe(audio, sr)
 out["f0"]      # (5, T) Hz per slot, 0 where silent
 out["times"]   # (T,) seconds</code></pre>
+</div></section>
+
+<section id="citation"><div class="prose">
+  <h2>Citation</h2>
+<pre><code>@misc{koh2026m0tet,
+  title         = {{M0TET}: Role-agnostic Multi-pitch Estimation for Vocal Ensembles},
+  author        = {Koh, Junyoung and Dong, Hao-Wen},
+  year          = {2026},
+  eprint        = {2612.08680},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SD},
+  url           = {https://arxiv.org/abs/2612.08680}
+}
+
+@misc{koh2026revisiting,
+  title         = {Revisiting Input Time-frequency Representations in Multi-pitch Estimation for Vocal Ensembles},
+  author        = {Koh, Junyoung and Dong, Hao-Wen},
+  year          = {2026},
+  eprint        = {2610.03656},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SD},
+  url           = {https://arxiv.org/abs/2610.03656}
+}</code></pre>
 </div></section>
 
 <footer>M0TET &middot; Junyoung Koh and Hao-Wen Dong, AAAI 2027.<br>Demo excerpts from the jaCappella corpus
