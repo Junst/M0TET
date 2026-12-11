@@ -58,7 +58,9 @@ decodes each frame on its own, as in the paper's tables.
   19.5M parameters.
 - Training: utterance-level permutation-invariant matching of slots to voices, plus a slot-batch contrastive loss
   on the timbre embeddings. Data: jaCappella (training split), ACappellaSet, Cantoria, a Korean ensemble set and
-  solo-voice subsets, with RMVPE reference F0 (pYIN for the Korean set). 100 epochs, final checkpoint.
+  solo-voice subsets, plus synthetic ensemble mixtures built from JVS-MuSiC and IdolSongsJp solo voices and from
+  jaCappella training stems of different songs, with RMVPE reference F0 (pYIN for the Korean set). 200 epochs,
+  final checkpoint.
 
 ## Results
 
@@ -67,7 +69,7 @@ number of simultaneous voices:
 
 | voices | 2 | 3 | 4 | 5 | all |
 |---|---|---|---|---|---|
-| pitch F1 | .940 | .897 | .816 | .660 | .889 |
+| pitch F1 | .950 | .917 | .878 | .807 | .918 |
 
 ## Limitations
 
