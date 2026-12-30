@@ -90,6 +90,7 @@ header{position:relative}
 .legend button[aria-pressed="true"]{background:var(--c);color:#fff}
 .yt{position:relative;padding-top:56.25%;margin-bottom:10px}.yt iframe,.yt #ytp{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:8px}
 .livecard .plot svg{cursor:pointer}
+.lsel{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.lsel button{font-family:inherit;font-weight:700;font-size:13px;padding:5px 12px;border-radius:8px;border:1.5px solid var(--mut);background:var(--card);color:var(--fg);cursor:pointer}.lsel button[aria-pressed=true]{background:var(--fg);color:var(--card);border-color:var(--fg)}
 .livebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 8px}.livebar .legend{margin:0}
 .play{font-family:inherit;font-weight:700;font-size:14px;padding:7px 16px;border-radius:999px;border:1.5px solid var(--fg);background:var(--fg);color:var(--bg);cursor:pointer;min-width:92px}
 .zoom{display:flex;gap:4px;margin-left:auto}.zoom button{font-family:inherit;font-weight:700;font-size:13px;min-width:32px;padding:4px 10px;border-radius:8px;border:1.5px solid var(--mut);background:var(--card);color:var(--fg);cursor:pointer}
@@ -189,9 +190,8 @@ footer{max-width:1100px;margin:40px auto 0;padding:24px 16px 60px;color:var(--mu
 </article></div>
   </div>
   <div class="dset" data-set="live" hidden>
-  <p class="setnote">A live duet with a band. The vocals were first separated from the band with HTDemucs, then the released
-  M0TET (<code>M0TET.from_pretrained()</code>) transcribed the vocal stem. The plot follows the video: click a line to jump there,
-  and use the voice buttons to hear that voice's predicted pitch as a tone over the video.</p>
+  <div class="lsel" id="lsel" role="tablist" aria-label="Recording"></div>
+  <p class="setnote" id="liveNote"></p>
   <article class="card livecard">
     <div class="yt"><div id="ytp"></div></div>
     <div class="livebar"><button type="button" class="play" id="livePlay">&#9654; Play</button><div class="legend" id="liveLeg"></div></div>
@@ -310,50 +310,68 @@ fetch('f0.json').then(r=>r.json()).catch(()=>({})).then(J=>document.querySelecto
 </script>
 <script>
 (function(){
-  const COLS=['#d6336c','#1c7ed6'], W=1000, H=280, P={l:40,r:8,t:10,b:26}, OH=46;
+  const COLS=['#d6336c','#1c7ed6','#2b8a3e','#e8590c','#7048e8'], W=1000, H=280, P={l:40,r:8,t:10,b:26}, OH=46;
   let WIN=20, cur=0;
   let D=null, yt=null, ready=false, actx=null, bufs=null, nodes=[], anchor=null;
-  const on=[false,false];
+  let on=[];
+  const LIVES=[
+   {file:'live.json',label:'Live duet',note:'A live duet with a band. The vocals were first separated from the band with HTDemucs, then the released M0TET (<code>M0TET.from_pretrained()</code>) transcribed the vocal stem.'},
+   {file:'live_crossroads.json',label:'Crossroads',note:'An a cappella group. M0TET transcribed the recording directly, with no separation. Colors are voice slots, so a color can pass from one singer to another.'},
+   {file:'live_ring.json',label:'Home Free',note:'An a cappella group. M0TET transcribed the recording directly, with no separation. Colors are voice slots, so a color can pass from one singer to another.'}];
+  const HOW=' The plot follows the video: click a line to jump there, and use the voice buttons to hear that voice\'s predicted pitch as a tone over the video.';
+  const lsel=document.getElementById('lsel'), note=document.getElementById('liveNote');
+  lsel.innerHTML=LIVES.map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}">${l.label}</button>`).join('');
+  lsel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.getAttribute('aria-pressed')==='true')return;
+    lsel.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));load(+b.dataset.i);});
   const pb=document.getElementById('livePlay');
   pb.addEventListener('click',()=>{if(!ready)return;if(playing())yt.pauseVideo();else{document.querySelectorAll('audio').forEach(a=>a.pause());yt.playVideo();}});
   window.liveStop=()=>{if(ready&&playing())yt.pauseVideo();};
   const plot=document.getElementById('livePlot'), ph=document.getElementById('livePh'), leg=document.getElementById('liveLeg');
   const qOff=parseFloat(new URLSearchParams(location.search).get('offset'));
-  fetch('live.json').then(r=>r.json()).then(j=>{D=j;if(!isNaN(qOff))D.offset=qOff;init();});
+  let wired=false;
+  function load(i){
+    if(D){stop();if(ready&&playing())yt.pauseVideo();}note.innerHTML=LIVES[i].note+HOW;
+    fetch(LIVES[i].file).then(r=>r.json()).then(j=>{D=j;if(i===0&&!isNaN(qOff))D.offset=qOff;on=D.voices.map(()=>false);
+      WIN=20;PX=(W-P.l-P.r)/WIN;track=null;last=-1;cur=D.start||0;init();
+      if(ready){yt.cueVideoById({videoId:D.video,startSeconds:Math.floor(cur+D.offset)});}});
+  }
+  load(0);
   function init(){
     const all=[].concat(...D.f0).filter(v=>v>0).map(v=>Math.log2(v));
     D.lo=Math.floor(Math.min(...all)*12)/12-0.1; D.hi=Math.ceil(Math.max(...all)*12)/12+0.1;
     leg.innerHTML=D.voices.map((v,k)=>`<button type="button" data-k="${k}" aria-pressed="false" style="--c:${COLS[k]}"><i></i>${v}</button>`).join('');
+    if(!wired){
     leg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k;on[k]=!on[k];b.setAttribute('aria-pressed',on[k]);sync(true);});
-    plot.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pitch tracks per singer; click a line to jump the video there"></svg>`);
+    plot.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pitch tracks per voice; click a line to jump the video there"></svg>`);
     plot.querySelector('svg').addEventListener('click',click);
     // zoom buttons and a whole-song overview strip: jump anywhere, then zoom in or out around it
     const zb=document.createElement('span');zb.className='zoom';
     zb.innerHTML='<button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">&minus;</button><button type="button" data-z="all">Whole song</button>';
     document.querySelector('.livebar').appendChild(zb);
-    const Z=[5,10,20,40,80,Math.ceil(D.dur)];
-    zb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;let i=Z.findIndex(z=>z>=WIN);if(i<0)i=Z.length-1;
+    zb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const Z=[5,10,20,40,80,Math.ceil(D.dur)];let i=Z.findIndex(z=>z>=WIN);if(i<0)i=Z.length-1;
       WIN=b.dataset.z==='all'?Z[Z.length-1]:Z[Math.max(0,Math.min(Z.length-1,i+(b.dataset.z==='in'?-1:1)))];PX=(W-P.l-P.r)/WIN;track=null;last=-1;draw(cur);});
     plot.insertAdjacentHTML('afterend',`<svg class="overview" viewBox="0 0 ${W} ${OH}" role="img" aria-label="Whole song; click to jump there"></svg>`);
     ov=plot.nextElementSibling;
+    ov.addEventListener('click',ev=>{const r=ov.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W;
+      cur=Math.max(0,Math.min(D.dur-0.1,(x-P.l)/(W-P.l-P.r)*D.dur));draw(cur);
+      if(ready){yt.seekTo(cur+D.offset,true);setTimeout(()=>sync(true),300);}});
+    }
     {const hop=D.hop_s, sx=(W-P.l-P.r)/D.dur, Yo=f=>4+(1-(Math.log2(f)-D.lo)/(D.hi-D.lo))*(OH-8);let g='';
      D.f0.forEach((a,k)=>{let d='',st=false;for(let i=0;i<a.length;i+=4){const f=a[i];if(f>0){d+=(st?'L':'M')+(P.l+i*hop*sx).toFixed(1)+' '+Yo(f).toFixed(1);st=true}else st=false}
        g+=`<path d="${d}" stroke="${COLS[k]}" stroke-width="1" fill="none" opacity=".8"/>`});
      ov.innerHTML=`<rect x="${P.l}" y="0" width="${W-P.l-P.r}" height="${OH}" fill="none" stroke="#dee2e6"/>${g}<rect id="ovwin" y="1" height="${OH-2}" fill="rgba(59,91,219,.15)" stroke="#3b5bdb"/><rect id="ovph" y="0" width="2" height="${OH}" fill="#e03131"/>`;}
-    ov.addEventListener('click',ev=>{const r=ov.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W;
-      cur=Math.max(0,Math.min(D.dur-0.1,(x-P.l)/(W-P.l-P.r)*D.dur));draw(cur);
-      if(ready){yt.seekTo(cur+D.offset,true);setTimeout(()=>sync(true),300);}});
-    draw(0);
+    draw(cur);
+    if(wired)return;wired=true;
     const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();   // load YouTube only when the section is near
       const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);}},{rootMargin:'400px'});
     io.observe(plot);
     setInterval(tick,250);
   }
   window.onYouTubeIframeAPIReady=function(){
-    yt=new YT.Player('ytp',{videoId:D.video,playerVars:{start:Math.floor(D.offset),rel:0,playsinline:1},
+    yt=new YT.Player('ytp',{videoId:D.video,playerVars:{start:Math.floor(cur+D.offset),rel:0,playsinline:1},
       events:{onReady:()=>{ready=true},onStateChange:e=>{pb.innerHTML=e.data===1?'&#10074;&#10074; Pause':'&#9654; Play';sync(true);tick();}}});
   };
-  const t0of=tc=>Math.max(0,Math.min(D.dur-WIN,tc-WIN*0.3));
+  const t0of=tc=>WIN>=D.dur?0:Math.max(0,Math.min(D.dur-WIN,tc-WIN*0.3));
   let PX=(W-P.l-P.r)/WIN;                         // pixels per second
   let track=null, last=-1, ov=null;
   function build(){                               // whole song drawn once; scrolling only moves the group
@@ -385,7 +403,7 @@ fetch('f0.json').then(r=>r.json()).catch(()=>({})).then(J=>document.querySelecto
     actx=actx||new (window.AudioContext||window.webkitAudioContext)();
     if(actx.state==='suspended')await actx.resume();
     if(!nodes.length){
-      nodes=[0,1].map(k=>{const o=actx.createOscillator();o.type='triangle';const g=actx.createGain();g.gain.value=0;o.connect(g).connect(actx.destination);o.start();return {o,g,k}});
+      nodes=D.voices.map((_,k)=>{const o=actx.createOscillator();o.type='triangle';const g=actx.createGain();g.gain.value=0;o.connect(g).connect(actx.destination);o.start();return {o,g,k}});
       toneLoop();
     }
   }
