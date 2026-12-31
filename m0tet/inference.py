@@ -61,6 +61,10 @@ class M0TET(nn.Module):
             from huggingface_hub import hf_hub_download
             get = lambda f: hf_hub_download(repo_or_dir, f, subfolder=subfolder, revision=revision, token=token)
             weights, config = get("model.safetensors"), get("train_config.yaml")
+            try:                                      # the Hub counts downloads by the repo's top-level config.json
+                hf_hub_download(repo_or_dir, "config.json", revision=revision, token=token)
+            except Exception:
+                pass
         cfg = yaml.safe_load(open(config))
         if not cfg["features"].get("linear_bins", False):
             raise ValueError("this package runs the linear-STFT M0TET checkpoints (subfolder 'linear')")
